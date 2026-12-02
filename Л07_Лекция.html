@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Л7. Параметры по умолчанию, именованные аргументы, области видимости</title>
+<script>
+(function(){var c='system';try{c=localStorage.getItem('py-course-theme')||'system'}catch(e){}
+var d=c==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches):c==='dark';
+document.documentElement.setAttribute('data-theme',d?'dark':'light')})();
+</script>
+<style>
+/* ===== Дизайн-система курса: «тетрадь инженера» ===== */
+:root{
+  --paper:#F4EFE4; --paper-2:#EAE3D2; --card:#FFFCF5; --ink:#1D1B2E; --ink-2:#48455C; --ink-3:#625E74;
+  --line:#D6CDB8; --accent:#A83210; --accent-bg:#D9552B; --accent-soft:#F7DCCF; --on-accent:#FFFFFF;
+  --sea:#0A6968; --sea-soft:#CDE6E1; --sun:#E9B33C; --sun-soft:#F8E7B4; --plum:#73388A; --plum-soft:#EBDAF0;
+  --ok:#256B31; --ok-soft:#D5ECD6; --err:#A8221B; --err-soft:#FADFDB;
+  --shade:#1D1B2E; --marker:#F5D36B;
+  --code-bg:#FFFFFF; --code-line:#E2DAC8; --code-num:#77705D; --code-head:#EFE8D9;
+  --out-bg:#211F36; --out-ink:#EFEADF; --out-dim:#B4AFC6; --out-typed:#FFC95C; --out-err:#FFA79E;
+  --sb:rgba(29,27,46,.22); --sb-hover:rgba(29,27,46,.45);
+  --t-k:#0000FF; --t-c:#AF00DB; --t-s:#A31515; --t-m:#008000; --t-n:#098658; --t-f:#795E26; --t-t:#267F99; --t-v:#001080; --t-o:#000000;
+  --f-display:"Sitka Display","Sitka Heading","Constantia","Iowan Old Style","Palatino Linotype","Noto Serif",Georgia,serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Roboto","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SF Mono",Menlo,"DejaVu Sans Mono","Courier New",monospace;
+  --top:56px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --paper:#13141F; --paper-2:#1B1D2B; --card:#1E2030; --ink:#EEE9DD; --ink-2:#C4C0D0; --ink-3:#A29EB3;
+  --line:#353850; --accent:#FF9166; --accent-bg:#E0633A; --accent-soft:#4A2A20; --on-accent:#14110F;
+  --sea:#5FD3C6; --sea-soft:#183B3A; --sun:#F2C55C; --sun-soft:#4A3D17; --plum:#D7A6EA; --plum-soft:#3A2646;
+  --ok:#7FD48A; --ok-soft:#1D3A24; --err:#FF9A90; --err-soft:#4A211E;
+  --shade:#07070C; --marker:#6B5516;
+  --code-bg:#1E1E1E; --code-line:#33364A; --code-num:#8E8E99; --code-head:#262838;
+  --out-bg:#0C0D15; --out-ink:#E9E4D8; --out-dim:#A09CB2; --out-typed:#FFC95C; --out-err:#FFA79E;
+  --sb:rgba(238,233,221,.2); --sb-hover:rgba(238,233,221,.42);
+  --t-k:#569CD6; --t-c:#C586C0; --t-s:#CE9178; --t-m:#6A9955; --t-n:#B5CEA8; --t-f:#DCDCAA; --t-t:#4EC9B0; --t-v:#9CDCFE; --t-o:#D4D4D4;
+  color-scheme:dark;
+}
+
+/* ===== Основа ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper);-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + 18px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.68 var(--f-body);overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;margin:0;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 1.05em}
+a{color:var(--accent);text-underline-offset:.18em}
+strong{font-weight:650}
+ul,ol{margin:0 0 1.1em;padding-left:1.35em}
+li{margin:.3em 0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--sea);outline-offset:3px;border-radius:4px}
+kbd{font:600 .82em/1 var(--f-mono);padding:.22em .5em;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:6px;background:var(--card);white-space:nowrap}
+code{font-family:var(--f-mono);font-size:.9em}
+code,pre,kbd,.mono,.steplist,.steplist *,.expr,.expr *,.screen,.screen *,.bug-line,.bug-msg,.out,.out *,.lg-steps,.lg-steps *,.sl-expr,.sl-expr *,input[type="text"],.lp-cond,.lp-var b,.chipset button{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+p code,li code,td code,summary code,.note code{background:var(--code-bg);border:1px solid var(--code-line);border-radius:5px;padding:.08em .34em;white-space:nowrap;color:var(--t-o)}
+.term{font-weight:650;background:linear-gradient(transparent 58%,var(--marker) 58%);padding:0 .08em}
+
+/* свои полосы прокрутки: тонкие, полупрозрачные */
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb);border-radius:99px;border:3.5px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-hover);border:3px solid transparent;background-clip:content-box}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}}
+
+/* ===== Шапка и прогресс ===== */
+.progress{position:fixed;inset:0 0 auto 0;height:4px;z-index:60;background:transparent;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--accent-bg));border-radius:0 4px 4px 0}
+.topbar{position:sticky;top:0;z-index:50;height:var(--top);display:flex;align-items:center;gap:.75rem;padding:0 clamp(.75rem,3vw,1.75rem);
+  background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0;margin-right:auto;font-weight:650;font-size:.92rem;text-decoration:none;color:var(--ink)}
+.brand b{flex:none;display:grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--ink);border-radius:9px 9px 9px 2px;background:var(--sun);color:#1D1B2E;font:700 .95rem/1 var(--f-mono);box-shadow:2.5px 2.5px 0 var(--shade)}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{color:var(--ink-3);font-weight:500;font-size:.86em}
+.toc-btn{display:none;align-items:center;gap:.4rem;height:36px;padding:0 .7rem;border:1.5px solid var(--ink);border-radius:9px;background:var(--card);cursor:pointer;font-weight:600;font-size:.85rem}
+.toc-btn svg{width:16px;height:16px}
+.themes{display:flex;flex:none;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.themes button{display:flex;align-items:center;gap:.35rem;height:34px;padding:0 .6rem;border:0;background:transparent;cursor:pointer;font-size:.8rem;font-weight:600;color:var(--ink-2)}
+.themes button+button{border-left:1.5px solid var(--ink)}
+.themes button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.themes svg{width:16px;height:16px;flex:none}
+
+/* ===== Каркас ===== */
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);max-width:1220px;margin:0 auto;padding:0 clamp(1rem,3vw,1.75rem)}
+main{min-width:0;max-width:800px;padding-bottom:4rem}
+.toc{position:sticky;top:calc(var(--top) + 1.25rem);align-self:start;max-height:calc(100vh - var(--top) - 2.5rem);overflow:auto;padding:1.1rem .4rem 1rem 0;margin-top:1.5rem}
+.toc h2{font:700 .72rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 .8rem .2rem}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1.5px solid var(--line)}
+.toc li{margin:0}
+.toc a{display:flex;gap:.6rem;align-items:baseline;padding:.42rem .5rem .42rem .8rem;margin-left:-1.5px;border-left:3px solid transparent;color:var(--ink-2);text-decoration:none;font-size:.9rem;line-height:1.3;border-radius:0 8px 8px 0}
+.toc a:hover{color:var(--ink);background:var(--paper-2)}
+.toc-n{font:600 .74rem/1 var(--f-mono);color:var(--ink-3);flex:none}
+.toc a.done .toc-n{color:var(--ok)}
+.toc a.active{color:var(--ink);font-weight:650;border-left-color:var(--accent-bg);background:var(--paper-2)}
+.toc a.active .toc-n{color:var(--accent)}
+
+/* ===== Титульный блок ===== */
+.hero{position:relative;padding:clamp(2.2rem,7vw,4.5rem) 0 clamp(1.6rem,4vw,2.6rem);margin-bottom:1rem;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(var(--line) 1.3px,transparent 1.5px);background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(115deg,transparent 30%,#000 100%);mask-image:linear-gradient(115deg,transparent 30%,#000 100%)}
+.hero-num{position:absolute;z-index:-1;right:-.03em;top:-.02em;font:italic 700 clamp(10.5rem,36vw,23rem)/.8 var(--f-display);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px var(--accent-bg);user-select:none}
+.hero-num::after{content:attr(data-n);position:absolute;left:.035em;top:.035em;z-index:-1;color:var(--sun-soft);-webkit-text-stroke:0}
+.kicker{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 1.1rem;font:700 .74rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.kicker span{padding:.42rem .65rem;border:1.5px solid var(--ink);border-radius:99px;background:var(--card);color:var(--ink)}
+.kicker span:first-child{background:var(--ink);color:var(--paper)}
+.hero h1{font-size:clamp(2.5rem,8.4vw,5rem);max-width:11ch;text-wrap:balance}
+.hero h1 em{display:block;margin-top:.6rem;font:italic 400 clamp(1.15rem,3.2vw,1.7rem)/1.25 var(--f-display);letter-spacing:0;color:var(--ink-2);max-width:22ch}
+.lead{max-width:36rem;margin:1.6rem 0 0;font-size:1.12rem;line-height:1.6;padding:1rem 1.15rem;background:var(--card);border:1.5px solid var(--ink);border-radius:4px 18px 18px 18px;box-shadow:5px 5px 0 var(--accent-bg)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:1.5rem 0 0}
+.chips li{margin:0;padding:.3rem .7rem;border:1.5px dashed var(--ink-3);border-radius:99px;font-size:.84rem;font-weight:600;background:var(--paper)}
+
+/* ===== Разделы ===== */
+.sec{padding-top:clamp(2.2rem,5vw,3.4rem)}
+.sec-head{display:flex;align-items:flex-end;gap:.9rem;margin-bottom:1.3rem;padding-bottom:.8rem;border-bottom:1.5px solid var(--ink)}
+.sec-num{flex:none;font:italic 700 clamp(3.4rem,9vw,5.2rem)/.74 var(--f-display);color:var(--accent);letter-spacing:-.04em}
+.sec-head h2{font-size:clamp(1.55rem,4.2vw,2.3rem);text-wrap:balance}
+.sec-head p{margin:.3rem 0 0;font:600 .74rem/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+h3{font-size:clamp(1.18rem,2.8vw,1.42rem);margin:2rem 0 .7rem}
+h3::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.5em;background:var(--sun);border:1.5px solid var(--ink);border-radius:3px 50% 50% 50%;transform:translateY(.03em)}
+
+/* карточки «было — стало» и план */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem;margin:1.2rem 0}
+.tile{padding:1rem 1.1rem;background:var(--card);border:1.5px solid var(--ink);border-radius:16px 16px 16px 3px}
+.tile h3{margin:0 0 .5rem;font-size:1.08rem}
+.tile h3::before{display:none}
+.tile ul{margin:0;padding-left:1.1em;font-size:.95rem}
+.tile.b{background:var(--sea-soft)} .tile.c{background:var(--sun-soft)}
+.plan{list-style:none;padding:0;margin:1.2rem 0;display:grid;gap:.55rem;counter-reset:pl}
+.plan li{counter-increment:pl;display:grid;grid-template-columns:2.6rem 1fr;align-items:baseline;gap:.2rem;margin:0;padding:.6rem .9rem .6rem .4rem;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.plan li::before{content:counter(pl);font:italic 700 1.5rem/1 var(--f-display);color:var(--accent);text-align:center}
+.plan b{font-weight:650}
+.plan span{color:var(--ink-2);font-size:.93rem}
+
+/* ===== Выноски ===== */
+.note{--c:var(--sun);--cs:var(--sun-soft);position:relative;margin:2rem 0 1.6rem;padding:1.25rem 1.15rem .95rem;background:var(--card);border:1.5px solid var(--ink);border-radius:4px 18px 18px 18px;box-shadow:5px 5px 0 var(--c)}
+.note>:last-child{margin-bottom:0}
+.note .tag{position:absolute;top:-.82rem;left:.9rem;padding:.36rem .7rem;background:var(--cs);border:1.5px solid var(--ink);border-radius:99px;font:700 .7rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.note.warn{--c:var(--accent-bg);--cs:var(--accent-soft)}
+.note.term-box{--c:var(--sea);--cs:var(--sea-soft)}
+.note.kr{--c:var(--plum);--cs:var(--plum-soft)}
+.recap{margin:1.8rem 0 0;padding:1rem 1.1rem;border:1.5px dashed var(--ink-3);border-radius:14px;background:var(--paper-2)}
+.recap h3{margin:0 0 .5rem;font:700 .74rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.recap h3::before{display:none}
+.recap ul{list-style:none;margin:0;padding:0}
+.recap li{position:relative;padding-left:1.6rem;margin:.38rem 0}
+.recap li::before{content:"";position:absolute;left:.15rem;top:.48em;width:.8rem;height:.42rem;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+
+/* ===== Код ===== */
+.code{margin:1.4rem 0;border:1.5px solid var(--ink);border-radius:14px 14px 14px 3px;overflow:hidden;background:var(--code-bg);box-shadow:5px 5px 0 var(--shade)}
+.code figcaption{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.38rem .5rem .38rem .9rem;background:var(--code-head);border-bottom:1.5px solid var(--ink)}
+.code-name{font:600 .78rem/1.2 var(--f-mono);color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy{flex:none;height:28px;padding:0 .65rem;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);cursor:pointer;font:600 .76rem/1 var(--f-body)}
+.copy:hover{background:var(--sun-soft)}
+.copy.ok{background:var(--ok-soft);border-color:var(--ok)}
+.code pre{margin:0;padding:.85rem 1rem .85rem 0;overflow-x:auto;font:400 .875rem/1.62 var(--f-mono);tab-size:4;color:var(--t-o);counter-reset:ln}
+.code pre code{font-size:inherit;display:block;width:max-content;min-width:100%}
+.code .l{display:inline-block;min-width:100%;min-height:1.62em;vertical-align:top;padding-left:3.5rem;position:relative;counter-increment:ln}
+.code .l::before{content:counter(ln);position:absolute;left:0;width:2.6rem;text-align:right;color:var(--code-num);user-select:none}
+.code.nonum .l{padding-left:1rem}
+.code.nonum .l::before{display:none}
+.t-k{color:var(--t-k)} .t-c{color:var(--t-c)} .t-s{color:var(--t-s)} .t-m{color:var(--t-m)} .t-n{color:var(--t-n)} .t-f{color:var(--t-f)} .t-t{color:var(--t-t)} .t-v{color:var(--t-v)}
+.out{background:var(--out-bg);color:var(--out-ink);border-top:1.5px solid var(--ink)}
+.out-label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem 1rem;padding:.5rem 1rem 0;font:700 .66rem/1.2 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--out-dim)}
+.out-legend{letter-spacing:.02em;text-transform:none;font-weight:500;font-size:.74rem}
+.out pre{padding:.4rem 1rem .85rem;color:var(--out-ink);counter-reset:none}
+.out .typed{color:var(--out-typed);font-weight:600;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.22em}
+.out.err{background:var(--out-bg)}
+.out.err .out-label span{color:var(--out-err)}
+.out.err pre{color:var(--out-err)}
+.out+.out{border-top:1px dashed var(--out-dim)}
+code.py{white-space:nowrap}
+
+/* ===== Таблицы ===== */
+.tbl-wrap{margin:1.3rem 0;overflow-x:auto;border:1.5px solid var(--ink);border-radius:14px 14px 14px 3px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{padding:.55rem .85rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:700 .7rem/1.2 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);background:var(--paper-2);border-bottom:1.5px solid var(--ink);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+table.wide{min-width:640px}
+td code{white-space:nowrap}
+.evals td:nth-child(2){white-space:nowrap}
+code.res{font-weight:600;background:var(--sun-soft);border-color:transparent;color:var(--ink)}
+code.res.bad{background:var(--err-soft);color:var(--err)}
+
+/* ===== Тренажёры ===== */
+.lab{margin:2rem 0;border:1.5px solid var(--ink);border-radius:18px 18px 18px 4px;background:var(--card);box-shadow:6px 6px 0 var(--sea);overflow:hidden}
+.lab-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;padding:.7rem 1rem;background:var(--sea-soft);border-bottom:1.5px solid var(--ink)}
+.lab-head b{padding:.3rem .6rem;border:1.5px solid var(--ink);border-radius:99px;background:var(--card);font:700 .66rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase}
+.lab-head h3{margin:0;font-size:1.12rem}
+.lab-head h3::before{display:none}
+.lab-body{padding:1rem}
+.lab-body>p:first-child{color:var(--ink-2);font-size:.95rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:38px;padding:.3rem .85rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--sun);color:#1D1B2E;font-weight:650;font-size:.9rem;cursor:pointer;box-shadow:3px 3px 0 var(--shade)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shade)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:default;box-shadow:none;transform:none}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.field{display:flex;flex-direction:column;gap:.25rem;font-size:.84rem;font-weight:600;color:var(--ink-2);min-width:0}
+.field input[type="text"],.field input[type="number"]{width:100%;height:40px;padding:0 .7rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--code-bg);color:var(--t-o);font:500 1rem/1 var(--f-mono)}
+input[type="range"]{width:100%;accent-color:var(--accent-bg);height:28px}
+.say{margin:.9rem 0 0;padding:.7rem .85rem;border-left:4px solid var(--sea);background:var(--paper-2);border-radius:0 10px 10px 0;font-size:.95rem}
+.mono{font-family:var(--f-mono)}
+
+/* ===== Проверь себя ===== */
+.quiz{counter-reset:q;margin-top:1.2rem}
+.quiz-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin:1rem 0}
+.quiz-score{font-weight:650}
+.q{counter-increment:q;margin:.8rem 0;border:1.5px solid var(--ink);border-radius:14px 14px 14px 3px;background:var(--card)}
+.q[open]{box-shadow:5px 5px 0 var(--plum)}
+.q summary{display:grid;grid-template-columns:2.4rem 1fr 1.6rem;gap:.5rem;align-items:start;padding:.85rem .9rem;cursor:pointer;list-style:none;font-weight:600}
+.q summary::-webkit-details-marker{display:none}
+.q summary::before{content:counter(q);font:italic 700 1.6rem/1 var(--f-display);color:var(--plum);text-align:center}
+.q summary::after{content:"+";display:grid;place-items:center;width:1.6rem;height:1.6rem;border:1.5px solid var(--ink);border-radius:50%;font:700 1rem/1 var(--f-mono);background:var(--plum-soft)}
+.q[open] summary::after{content:"–"}
+.q .a{padding:0 .9rem .9rem 3.4rem}
+.q .a>:last-child{margin-bottom:0}
+.q .mark{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.q .mark .btn{min-height:32px;font-size:.8rem;box-shadow:2px 2px 0 var(--shade)}
+.q[data-mark="yes"]{border-color:var(--ok)} .q[data-mark="no"]{border-color:var(--err)}
+.q[data-mark="yes"] summary::before{color:var(--ok)} .q[data-mark="no"] summary::before{color:var(--err)}
+.q .mark .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+.foot{margin-top:3.5rem;padding:1.2rem 1.2rem;border:1.5px solid var(--ink);border-radius:18px 18px 18px 4px;background:var(--ink);color:var(--paper)}
+.foot h2{font-size:1.35rem;margin-bottom:.4rem}
+.foot p{margin:0;opacity:.9}
+
+/* ===== Общие части тренажёров ===== */
+.chipset{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 0}
+.chipset button{min-height:34px;padding:.2rem .7rem;border:1.5px solid var(--ink);border-radius:99px;background:var(--paper);cursor:pointer;font:600 .86rem/1 var(--f-mono)}
+.chipset button:hover{background:var(--sun-soft)}
+.chipset button[aria-pressed="true"],.chipset button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.lab .tbl-wrap{margin:.9rem 0 0;border-radius:12px}
+.lab td.bad{color:var(--err);font-weight:600}
+.lab td .v{font:600 .95rem/1.4 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.bug-case[hidden]{display:none}
+.bug-code{display:grid;gap:.25rem;padding:.55rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--code-bg);overflow-x:auto}
+.bug-line{display:flex;gap:.8rem;align-items:baseline;width:100%;min-width:max-content;padding:.38rem .65rem;border:1.5px solid transparent;border-radius:8px;background:transparent;cursor:pointer;text-align:left;font:.9rem/1.5 var(--f-mono);color:var(--t-o)}
+.bug-line code{font-size:inherit;white-space:pre}
+.bug-line:hover{border-color:var(--ink-3)}
+.bug-line.hit{border-color:var(--ok);box-shadow:inset 5px 0 0 var(--ok)}
+.bug-line.miss{border-color:var(--err);box-shadow:inset 5px 0 0 var(--err)}
+.bug-n{color:var(--code-num);user-select:none}
+.bug-msg{margin:.8rem 0 0;padding:.75rem .95rem;border-radius:10px;background:var(--out-bg);color:var(--out-err);font:.84rem/1.55 var(--f-mono);overflow-x:auto}
+.bug-msg[hidden],.bug-why[hidden]{display:none}
+.bug-why{border-left-color:var(--ok)}
+.bug-q{font-weight:650;margin:.2rem 0 .7rem}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.sum-grid ol{margin:0;padding-left:1.3em}
+.sum-grid dl{margin:0}
+.sum-grid dt{font-weight:700;margin-top:.55rem}
+.sum-grid dt:first-child{margin-top:0}
+.sum-grid dd{margin:0;color:var(--ink-2);font-size:.95rem}
+
+.steplist{list-style:none;margin:.9rem 0 0;padding:.5rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--code-bg);font:.9rem/1.5 var(--f-mono);counter-reset:n;color:var(--t-o);overflow-x:auto}
+.steplist li{counter-increment:n;display:flex;align-items:center;gap:.7rem;margin:.12rem 0;padding:.25rem .5rem .25rem 2.1rem;border:1.5px solid transparent;border-radius:8px;position:relative;min-width:max-content}
+.steplist li::before{content:counter(n);position:absolute;left:.6rem;color:var(--code-num)}
+.steplist li code{background:none;border:0;padding:0;white-space:pre;font-size:inherit}
+.steplist .flag{margin-left:auto;padding:.1rem .55rem;border:1.5px solid transparent;border-radius:99px;font:700 .72rem/1.5 var(--f-body);white-space:nowrap}
+.steplist li.yes{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.steplist li.yes .flag{color:var(--ok);border-color:var(--ok)}
+.steplist li.no .flag{color:var(--err);border-color:var(--err)}
+.steplist li.skip .flag{color:var(--ink-3);border-color:var(--line)}
+.steplist li.run{border-color:var(--accent-bg);box-shadow:inset 4px 0 0 var(--accent-bg)}
+.steplist li.run .flag{color:var(--accent);border-color:var(--accent-bg)}
+.nm-empty{color:var(--ink-2);font-size:.92rem;align-self:center}
+.screen{margin:.9rem 0 0;padding:.6rem .9rem;border-radius:10px;background:var(--out-bg);color:var(--out-ink);font:.9rem/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.screen small{display:block;font:700 .66rem/1.4 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--out-dim)}
+.bug-msg.plain{color:var(--out-ink)}
+
+.steplist .flag:empty{display:none}
+
+code.wrap{white-space:normal!important;overflow-wrap:anywhere}
+
+/* ===== Адаптив ===== */
+@media (max-width:1023px){
+  .shell{display:block}
+  main{max-width:780px;margin:0 auto}
+  .toc-btn{display:inline-flex}
+  .toc{position:fixed;z-index:45;top:var(--top);left:0;right:0;margin:0;max-height:calc(100vh - var(--top) - 3rem);padding:1rem;background:var(--paper);border-bottom:1.5px solid var(--ink);box-shadow:0 14px 30px rgba(0,0,0,.25);display:none}
+  .toc.open{display:block}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .themes button span{display:none}
+  .themes button{padding:0 .58rem}
+  .brand small{display:none}
+  .toc-btn span{display:none}
+  .code,.lab,.note,.lead{box-shadow:3px 3px 0 var(--shade)}
+  .note{box-shadow:3px 3px 0 var(--c)} .lab{box-shadow:3px 3px 0 var(--sea)} .lead{box-shadow:3px 3px 0 var(--accent-bg)}
+  .code pre{font-size:.8rem}
+  .code .l{padding-left:2.7rem}
+  .code .l::before{width:2rem}
+  .q .a{padding-left:.9rem}
+  th,td{padding:.5rem .65rem}
+}
+@media print{
+  .topbar,.progress,.toc,.copy,.lab,.quiz-bar,.mark{display:none!important}
+  .shell{display:block}
+  .q .a{display:block}
+  body{font-size:11pt}
+}
+
+
+/* ===== Только для этой лекции ===== */
+.expr{margin:.9rem 0 0;padding:.6rem .9rem;border:1.5px solid var(--ink);border-radius:12px;background:var(--code-bg);font:600 .95rem/1.6 var(--f-mono);color:var(--t-o);overflow-x:auto;white-space:pre}
+.expr .res{color:var(--t-n)} .expr .bad{color:var(--err)} .expr .str{color:var(--t-s)}
+.op-buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}
+.op-buttons button{min-height:36px;padding:.2rem .7rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:600 .85rem/1 var(--f-mono);box-shadow:2px 2px 0 var(--shade)}
+.op-buttons button:hover{background:var(--sun-soft)}
+.op-buttons button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shade)}
+.op-buttons button.kw{background:var(--sea-soft)}
+.op-buttons button.tool{font-family:var(--f-body);background:var(--paper-2)}
+.kv{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem;padding:.7rem;border:1.5px dashed var(--ink-3);border-radius:12px;min-height:4.4rem;align-items:flex-start}
+.kv div{display:flex;align-items:stretch;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;font:600 .9rem/1.3 var(--f-mono);box-shadow:2px 2px 0 var(--shade)}
+.kv div b{padding:.35rem .6rem;background:var(--sun);color:#1D1B2E}
+.kv div span{padding:.35rem .6rem;background:var(--card);border-left:1.5px solid var(--ink)}
+.kv div em{padding:.35rem .55rem;background:var(--paper-2);border-left:1.5px solid var(--ink);font:600 .74rem/1.75 var(--f-body);font-style:normal;color:var(--ink-2)}
+.kv div.miss{border-style:dashed;border-color:var(--err);box-shadow:2px 2px 0 var(--err)}
+.kv div.miss b{background:var(--paper-2);color:var(--ink)}
+.kv div.miss span{border-left-style:dashed;color:var(--err)}
+.st-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:.9rem}
+.st-grid .steplist{margin:0}
+.frame{margin:0 0 .7rem;padding:.6rem .7rem .7rem;border:1.5px dashed var(--ink-3);border-radius:12px;background:var(--paper-2)}
+.frame>small{display:block;margin-bottom:.45rem;font:700 .68rem/1.4 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.frame.g{border-style:solid;border-color:var(--ink);background:var(--card)}
+.frame.g>small{color:var(--ink)}
+.frame.live{border-style:solid;border-color:var(--ink);background:var(--sun-soft)}
+.frame.live>small{color:var(--ink)}
+.lp-vars{display:flex;flex-wrap:wrap;gap:.5rem}
+.lp-var{min-width:4.4rem;max-width:100%;padding:.4rem .55rem;border:1.5px solid var(--ink);border-radius:10px;background:var(--card);text-align:center;box-shadow:2px 2px 0 var(--shade)}
+.lp-var small{display:block;font:700 .78rem/1.2 var(--f-mono);color:var(--sea)}
+.lp-var b{display:block;font:700 .95rem/1.35 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.lp-var.new{background:var(--accent-soft);border-color:var(--accent-bg)}
+.lp-var.miss{border-style:dashed;border-color:var(--err);box-shadow:2px 2px 0 var(--err)}
+.lp-var.miss b{color:var(--err);font:600 .8rem/1.35 var(--f-body)}
+.pick{margin:.9rem 0 0;font-weight:650;font-size:.92rem}
+.count{font-size:.86rem;color:var(--ink-2);font-weight:600}
+.cells{display:flex;gap:6px;margin:.9rem 0 0;padding:.6rem;border:1.5px dashed var(--ink-3);border-radius:12px;overflow-x:auto;min-height:4.6rem;align-items:flex-start}
+.cellx{flex:none;display:grid;justify-items:center;gap:2px;min-width:3rem;font-family:var(--f-mono)}
+.cellx small{font-size:.72rem;color:var(--ink-2);min-height:.9rem}
+.cellx b{display:grid;place-items:center;min-width:2.6rem;height:2.4rem;padding:0 .5rem;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);font-size:.95rem;white-space:pre}
+.cellx.on b{background:var(--ok-soft);border-color:var(--ok);box-shadow:2px 2px 0 var(--ok)}
+.cellx.bad b{background:var(--err-soft);border-color:var(--err);box-shadow:2px 2px 0 var(--err)}
+.cellx.off b{border-style:dashed;background:var(--paper-2);color:var(--ink-3)}
+@media (max-width:700px){ .st-grid{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<header class="topbar">
+  <button class="toc-btn" type="button" aria-expanded="false" aria-controls="toc" aria-label="Оглавление">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h8"/></svg>
+    <span>Оглавление</span>
+  </button>
+  <a class="brand" href="#top"><b>Py</b><span>Л7 · Параметры и видимость <small>· Модуль 2</small></span></a>
+  <div class="themes" role="group" aria-label="Тема оформления">
+    <button type="button" data-set="light" aria-pressed="false" title="Светлая тема" aria-label="Светлая тема">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.2 1.2M11.8 11.8 13 13M13 3l-1.2 1.2M4.2 11.8 3 13"/></svg><span>Светлая</span></button>
+    <button type="button" data-set="dark" aria-pressed="false" title="Тёмная тема" aria-label="Тёмная тема">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A6 6 0 0 1 6.4 2.5a6 6 0 1 0 7.1 7.1Z"/></svg><span>Тёмная</span></button>
+    <button type="button" data-set="system" aria-pressed="false" title="Как в системе" aria-label="Тема как в системе">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11v3"/></svg><span>Системная</span></button>
+  </div>
+</header>
+
+<div class="shell" id="top">
+<nav class="toc" id="toc" aria-label="Оглавление">
+  <h2>Оглавление</h2>
+  <ol>
+<li><a href="#start"><span class="toc-n">01</span><span>Старт: что умеем и план</span></a></li>
+<li><a href="#keywords"><span class="toc-n">02</span><span>Именованные аргументы</span></a></li>
+<li><a href="#defaults"><span class="toc-n">03</span><span>Значения по умолчанию</span></a></li>
+<li><a href="#scope"><span class="toc-n">04</span><span>Локальные и глобальные</span></a></li>
+<li><a href="#global"><span class="toc-n">05</span><span>global и почему без него лучше</span></a></li>
+<li><a href="#dicts"><span class="toc-n">06</span><span>Словари в функциях</span></a></li>
+<li><a href="#check"><span class="toc-n">07</span><span>Проверка аргументов</span></a></li>
+<li><a href="#club"><span class="toc-n">08</span><span>Практикум: фитнес-клуб</span></a></li>
+<li><a href="#summary"><span class="toc-n">09</span><span>Итоги лекции</span></a></li>
+<li><a href="#quiz"><span class="toc-n">10</span><span>Проверь себя</span></a></li>
+  </ol>
+</nav>
+
+<main>
+<section class="hero">
+  <div class="hero-num" data-n="07" aria-hidden="true">07</div>
+  <p class="kicker"><span>Модуль 2 · Функции, модули, файлы, ошибки</span><span>Лекция 2 из 5 в модуле</span></p>
+  <h1>Параметры и видимость <em>что происходит в функции, остаётся в функции</em></h1>
+  <p class="lead">Есть поговорка: «Что происходит в Вегасе, остаётся в Вегасе». С функциями так же. Переменные, которые функция создала у себя, наружу не выходят. А то, что ей нужно снаружи, лучше передать через параметры. Сегодня разберём, какие переменные видит функция и как вызывать функции удобнее: по именам параметров и с готовыми значениями «по умолчанию».</p>
+  <ul class="chips"><li>около 60 минут</li><li>7 разделов теории</li><li>5 тренажёров</li><li>8 вопросов в конце</li></ul>
+</section>
+
+<!-- ============ СТАРТ ============ -->
+<section class="sec" id="start" data-toc="Старт: что умеем и план">
+  <header class="sec-head"><span class="sec-num">0</span><div><h2>С чего начинаем</h2><p>Что уже умеем и куда идём</p></div></header>
+  <p>Прошлая лекция научила писать свои функции. Аргументы попадали в параметры строго по порядку. А о том, какие переменные видит функция, мы сказали только одно: переменные функции снаружи не видны. Сегодня обе темы разберём до конца. Обе — прямо со слайдов лектора, и обе нужны для третьей контрольной.</p>
+  <div class="cols">
+    <div class="tile b"><h3>Что уже умеем</h3><ul><li>писать функции с <code>def</code> и <code>return</code>;</li><li>записывать сигнатуру перед функцией;</li><li>возвращать кортеж и <code>None</code>;</li><li>собирать задачу из нескольких функций;</li><li>хранить данные в словаре записей и писать меню.</li></ul></div>
+    <div class="tile c"><h3>Что будем уметь через час</h3><ul><li>передавать аргументы по именам;</li><li>задавать параметрам значения по умолчанию;</li><li>отличать локальные переменные от глобальных;</li><li>понимать, зачем нужен <code>global</code> и почему его избегают;</li><li>менять словарь из функции;</li><li>проверять аргументы функции, как лектор;</li><li>собирать программу учёта из функций.</li></ul></div>
+  </div>
+  <h3>План занятия</h3>
+  <ol class="plan">
+    <li><div><b>Именованные аргументы.</b> <span>По имени, а не по месту.</span></div></li>
+    <li><div><b>Значения по умолчанию.</b> <span>Необязательные параметры.</span></div></li>
+    <li><div><b>Локальные и глобальные.</b> <span>Кто какую переменную видит.</span></div></li>
+    <li><div><b>global и почему без него лучше.</b> <span>Пример лектора с пары.</span></div></li>
+    <li><div><b>Словари в функциях.</b> <span>Меняем без global, номер выдаёт система.</span></div></li>
+    <li><div><b>Проверка аргументов.</b> <span>Тип, длина и None — как у лектора.</span></div></li>
+    <li><div><b>Практикум.</b> <span>«Фитнес-клуб» в виде задания с контрольной.</span></div></li>
+  </ol>
+  <div class="note kr"><span class="tag">На КР</span>
+    <p>На слайде о третьей контрольной сказано: функции, параметры, сложная программа из нескольких функций. Перед ней лектор дал задание: переписать учёт студентов функциями так, чтобы глобальными переменными остались только два словаря. Сегодня разберём, что это значит и как это сделать.</p>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="sec" id="keywords" data-toc="Именованные аргументы">
+  <header class="sec-head"><span class="sec-num">1</span><div><h2>Именованные аргументы</h2><p>По имени, а не по месту</p></div></header>
+  <p>До сих пор аргументы раздавались параметрам по порядку: первый аргумент — первому параметру, второй — второму. Такой аргумент называется <span class="term">позиционным</span>: он попадает в параметр по своему месту в скобках. Но аргумент можно передать и по имени параметра: <code>имя=значение</code>. Такой аргумент называется <span class="term">именованным</span>. Лектор на слайде называет их positional и keyword parameters.</p>
+  <figure class="code"><figcaption><span class="code-name">keyword.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">ticket</span>(<span class="t-v">name</span>, <span class="t-v">seat</span>, <span class="t-v">price</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">f</span><span class="t-s">"</span><span class="t-k">{</span><span class="t-v">name</span><span class="t-k">}</span><span class="t-s">: место </span><span class="t-k">{</span><span class="t-v">seat</span><span class="t-k">}</span><span class="t-s">, цена </span><span class="t-k">{</span><span class="t-v">price</span><span class="t-k">}</span><span class="t-s"> евро"</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">ticket</span>(<span class="t-s">"Анна"</span>, <span class="t-n">12</span>, <span class="t-n">30</span>))                  <span class="t-m"># по месту</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">ticket</span>(<span class="t-v">price</span>=<span class="t-n">30</span>, <span class="t-v">name</span>=<span class="t-s">"Анна"</span>, <span class="t-v">seat</span>=<span class="t-n">12</span>))  <span class="t-m"># по именам</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">ticket</span>(<span class="t-s">"Анна"</span>, <span class="t-v">price</span>=<span class="t-n">30</span>, <span class="t-v">seat</span>=<span class="t-n">12</span>))       <span class="t-m"># смешанный вызов</span></span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">Анна: место 12, цена 30 евро
+Анна: место 12, цена 30 евро
+Анна: место 12, цена 30 евро</pre></div></figure>
+  <p>Все три вызова дали одно и то же. У именованных аргументов порядок не важен: Python смотрит на имя и кладёт значение в параметр с этим именем. В третьем вызове первый аргумент позиционный — он попал в <code>name</code>, первый параметр. Остальные два — именованные.</p>
+  <p>Зачем это нужно? Вызов <code>ticket("Анна", 12, 30)</code> короче, но по нему не понять, что такое 12 и что такое 30. С именами вызов читается сам: <code>seat=12</code>, <code>price=30</code>. Именованные аргументы ты уже встречал: у <code>print</code> есть параметры <code>sep</code> (что ставить между значениями) и <code>end</code> (что поставить в конце вместо перевода строки).</p>
+  <figure class="code"><figcaption><span class="code-name">print_args.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-f">print</span>(<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-v">sep</span>=<span class="t-s">" -&gt; "</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"Загрузка"</span>, <span class="t-v">end</span>=<span class="t-s">"..."</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"готово"</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">1 -&gt; 2 -&gt; 3
+Загрузка...готово</pre></div></figure>
+  <h3>Что смешивать нельзя</h3>
+  <p>Позиционные и именованные аргументы можно смешивать, но не как угодно. Главное правило: сначала все позиционные, потом все именованные. Иначе Python не поймёт, какому параметру отдать позиционный аргумент.</p>
+  <figure class="code"><figcaption><span class="code-name">kw_order.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">ticket</span>(<span class="t-v">name</span>, <span class="t-v">seat</span>, <span class="t-v">price</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">f</span><span class="t-s">"</span><span class="t-k">{</span><span class="t-v">name</span><span class="t-k">}</span><span class="t-s">: место </span><span class="t-k">{</span><span class="t-v">seat</span><span class="t-k">}</span><span class="t-s">, цена </span><span class="t-k">{</span><span class="t-v">price</span><span class="t-k">}</span><span class="t-s"> евро"</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">ticket</span>(<span class="t-v">name</span>=<span class="t-s">"Анна"</span>, <span class="t-n">12</span>, <span class="t-n">30</span>))</span></code></pre><div class="out err"><div class="out-label"><span>Ошибка</span></div><pre class="scroll" tabindex="0">  File "kw_order.py", line 5
+    print(ticket(name="Анна", 12, 30))
+                                    ^
+SyntaxError: positional argument follows keyword argument</pre></div></figure>
+  <p>Это <code>SyntaxError</code> — ошибка в записи программы. Python находит её ещё до запуска, поэтому не выполняется ни одна строка файла, даже те, что стоят выше. Если хочешь проверить сомнительный вызов, пробуй его отдельно — в консоли, по одному.</p>
+  <p>Вторая частая ошибка: один параметр получает значение дважды — по месту и по имени.</p>
+  <figure class="code"><figcaption><span class="code-name">kw_twice.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">ticket</span>(<span class="t-v">name</span>, <span class="t-v">seat</span>, <span class="t-v">price</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">f</span><span class="t-s">"</span><span class="t-k">{</span><span class="t-v">name</span><span class="t-k">}</span><span class="t-s">: место </span><span class="t-k">{</span><span class="t-v">seat</span><span class="t-k">}</span><span class="t-s">, цена </span><span class="t-k">{</span><span class="t-v">price</span><span class="t-k">}</span><span class="t-s"> евро"</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">ticket</span>(<span class="t-s">"Анна"</span>, <span class="t-n">12</span>, <span class="t-v">name</span>=<span class="t-s">"Борис"</span>))</span></code></pre><div class="out err"><div class="out-label"><span>Ошибка</span></div><pre class="scroll" tabindex="0">Traceback (most recent call last):
+  File "kw_twice.py", line 5, in &lt;module&gt;
+    print(ticket("Анна", 12, name="Борис"))
+TypeError: ticket() got multiple values for argument 'name'</pre></div></figure>
+  <p>Первый аргумент <code>"Анна"</code> по месту уже попал в <code>name</code>, а потом пришло ещё и <code>name="Борис"</code>. Вот все правила одной таблицей. Сообщения — такие, как в Python 3.11, который стоит в университетском Spyder.</p>
+  <div class="tbl-wrap scroll" tabindex="0"><table>
+    <thead><tr><th>Правило</th><th>Нарушение</th><th>Что скажет Python</th></tr></thead>
+    <tbody>
+      <tr><td>Сначала позиционные, потом именованные</td><td><code class="py"><span class="t-f">ticket</span>(<span class="t-v">name</span>=<span class="t-s">"Анна"</span>, <span class="t-n">12</span>, <span class="t-n">30</span>)</code></td><td><code>SyntaxError: positional argument follows keyword argument</code></td></tr>
+      <tr><td>Каждый параметр получает значение один раз</td><td><code class="py"><span class="t-f">ticket</span>(<span class="t-s">"Анна"</span>, <span class="t-n">12</span>, <span class="t-v">name</span>=<span class="t-s">"Борис"</span>)</code></td><td><code>TypeError: ticket() got multiple values for argument 'name'</code></td></tr>
+      <tr><td>Параметр без значения по умолчанию должен получить значение</td><td><code class="py"><span class="t-f">ticket</span>(<span class="t-s">"Анна"</span>, <span class="t-v">price</span>=<span class="t-n">30</span>)</code></td><td><code>TypeError: ticket() missing 1 required positional argument: 'seat'</code></td></tr>
+      <tr><td>Имя — только имя параметра из заголовка</td><td><code class="py"><span class="t-f">ticket</span>(<span class="t-s">"Анна"</span>, <span class="t-n">12</span>, <span class="t-v">cost</span>=<span class="t-n">30</span>)</code></td><td><code>TypeError: ticket() got an unexpected keyword argument 'cost'</code></td></tr>
+      <tr><td>Одно имя — один раз</td><td><code class="py"><span class="t-f">ticket</span>(<span class="t-s">"Анна"</span>, <span class="t-v">seat</span>=<span class="t-n">1</span>, <span class="t-v">seat</span>=<span class="t-n">2</span>)</code></td><td><code>SyntaxError: keyword argument repeated: seat</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Позиционный аргумент попадает в параметр по месту, именованный <code>имя=значение</code> — по имени.</li>
+    <li>У именованных аргументов порядок не важен.</li>
+    <li>Сначала позиционные, потом именованные. Каждый параметр получает значение ровно один раз.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="sec" id="defaults" data-toc="Значения по умолчанию">
+  <header class="sec-head"><span class="sec-num">2</span><div><h2>Значения по умолчанию</h2><p>Необязательные параметры</p></div></header>
+  <p>Лектор начинает тему с примера, который ты знаешь: функция <code>round</code> вызывается и с одним аргументом, и с двумя.</p>
+  <div class="tbl-wrap scroll" tabindex="0"><table class="evals"><thead><tr><th>Выражение</th><th>Результат</th><th>Пояснение</th></tr></thead><tbody><tr><td><code><span class="t-f">round</span>(<span class="t-n">1.23456</span>)</code></td><td><code class="res">1</code></td><td>Второго аргумента нет: округление до целого.</td></tr><tr><td><code><span class="t-f">round</span>(<span class="t-n">1.2345</span>, <span class="t-n">2</span>)</code></td><td><code class="res">1.23</code></td><td>Второй аргумент есть: два знака после точки.</td></tr></tbody></table></div>
+  <p>Так работает <span class="term">значение по умолчанию</span>: если аргумент не передан, параметр получает значение, заранее записанное в заголовке функции. У <code>round</code> второй параметр по умолчанию «ноль знаков». Свою функцию с таким параметром пишут так:</p>
+  <figure class="code"><figcaption><span class="code-name">greet.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">greet</span>(<span class="t-v">name</span>, <span class="t-v">greeting</span>=<span class="t-s">"Привет"</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">f</span><span class="t-s">"</span><span class="t-k">{</span><span class="t-v">greeting</span><span class="t-k">}</span><span class="t-s">, </span><span class="t-k">{</span><span class="t-v">name</span><span class="t-k">}</span><span class="t-s">!"</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">greet</span>(<span class="t-s">"Анна"</span>))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">greet</span>(<span class="t-s">"Борис"</span>, <span class="t-s">"Добрый день"</span>))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">greet</span>(<span class="t-s">"Вера"</span>, <span class="t-v">greeting</span>=<span class="t-s">"Здравствуйте"</span>))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">Привет, Анна!
+Добрый день, Борис!
+Здравствуйте, Вера!</pre></div></figure>
+  <p>Запись <code>greeting="Привет"</code> в заголовке и есть значение по умолчанию. Параметр <code>name</code> обязательный: без него вызов не сработает. Параметр <code>greeting</code> необязательный: его можно передать по месту, по имени или не передавать вовсе.</p>
+  <h3>Как пропустить параметр в середине</h3>
+  <p>Если необязательных параметров несколько, а задать нужно только последний, на помощь приходит именованный аргумент.</p>
+  <figure class="code"><figcaption><span class="code-name">delivery.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">delivery</span>(<span class="t-v">weight</span>, <span class="t-v">distance</span>=<span class="t-n">5</span>, <span class="t-v">express</span>=<span class="t-k">False</span>):</span>
+<span class="l">    <span class="t-v">price</span> = <span class="t-n">3</span> + <span class="t-v">weight</span> * <span class="t-n">0.5</span> + <span class="t-v">distance</span> * <span class="t-n">0.2</span></span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">express</span>:</span>
+<span class="l">        <span class="t-v">price</span> = <span class="t-v">price</span> * <span class="t-n">2</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">price</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">delivery</span>(<span class="t-n">4</span>))                  <span class="t-m"># всё по умолчанию</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">delivery</span>(<span class="t-n">4</span>, <span class="t-n">20</span>))              <span class="t-m"># distance = 20</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">delivery</span>(<span class="t-n">4</span>, <span class="t-v">express</span>=<span class="t-k">True</span>))    <span class="t-m"># distance пропущен</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">delivery</span>(<span class="t-n">4</span>, <span class="t-n">20</span>, <span class="t-k">True</span>))        <span class="t-m"># всё задано</span></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">delivery</span>(<span class="t-n">4</span>, <span class="t-k">True</span>))            <span class="t-m"># ловушка!</span></span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">6.0
+9.0
+12.0
+18.0
+5.2</pre></div></figure>
+  <p>Посмотри на последнюю строку. Хотели экспресс-доставку, а получили обычную и дешевле. Аргумент без имени раздаётся по месту, поэтому <code>True</code> попал в <code>distance</code>. В расчётах <code>True</code> работает как 1: расстояние стало 1 км. Чтобы пропустить <code>distance</code>, нужно назвать параметр: <code>delivery(4, express=True)</code>.</p>
+  <h3>Где в заголовке можно ставить значения по умолчанию</h3>
+  <p>Это второй вопрос со слайда лектора. Ответ: параметры со значением по умолчанию стоят после всех обычных параметров. Иначе Python откажется даже запускать программу.</p>
+  <figure class="code"><figcaption><span class="code-name">header_order.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">delivery</span>(<span class="t-v">weight</span>=<span class="t-n">1</span>, <span class="t-v">distance</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-n">3</span> + <span class="t-v">weight</span> * <span class="t-n">0.5</span> + <span class="t-v">distance</span> * <span class="t-n">0.2</span></span></code></pre><div class="out err"><div class="out-label"><span>Ошибка</span></div><pre class="scroll" tabindex="0">  File "header_order.py", line 1
+    def delivery(weight=1, distance):
+                           ^^^^^^^^
+SyntaxError: non-default argument follows default argument</pre></div></figure>
+  <p>Почему так? Представь вызов <code>delivery(7)</code>. Кому отдать семёрку: <code>weight</code> или <code>distance</code>? Обязательный <code>distance</code> должен что-то получить, а позиционный аргумент идёт первому параметру. Чтобы таких споров не было, обязательные параметры всегда стоят впереди. Заголовок <code>def f(x=1, y=2, z=3):</code>, где у всех параметров есть значения по умолчанию, допустим.</p>
+  <h3>Значение по умолчанию и ввод</h3>
+  <p>Значение по умолчанию удобно, когда пользователь может что-то не указать. Программа просто не передаёт этот аргумент, и функция берёт своё значение.</p>
+  <figure class="code"><figcaption><span class="code-name">greet_input.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">greet</span>(<span class="t-v">name</span>, <span class="t-v">greeting</span>=<span class="t-s">"Привет"</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">f</span><span class="t-s">"</span><span class="t-k">{</span><span class="t-v">greeting</span><span class="t-k">}</span><span class="t-s">, </span><span class="t-k">{</span><span class="t-v">name</span><span class="t-k">}</span><span class="t-s">!"</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">name</span> = <span class="t-f">input</span>(<span class="t-s">"Имя: "</span>)</span>
+<span class="l"><span class="t-v">text</span> = <span class="t-f">input</span>(<span class="t-s">"Приветствие (Enter - обычное): "</span>)</span>
+<span class="l"><span class="t-c">if</span> <span class="t-v">text</span> == <span class="t-s">""</span>:</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-f">greet</span>(<span class="t-v">name</span>))             <span class="t-m"># берётся значение по умолчанию</span></span>
+<span class="l"><span class="t-c">else</span>:</span>
+<span class="l">    <span class="t-f">print</span>(<span class="t-f">greet</span>(<span class="t-v">name</span>, <span class="t-v">text</span>))</span></code></pre><div class="out"><div class="out-label"><span>Запуск 1</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Имя: <span class="typed">Анна</span>
+Приветствие (Enter - обычное): <span class="typed"></span>
+Привет, Анна!</pre></div><div class="out"><div class="out-label"><span>Запуск 2</span></div><pre class="scroll" tabindex="0">Имя: <span class="typed">Борис</span>
+Приветствие (Enter - обычное): <span class="typed">Добрый вечер</span>
+Добрый вечер, Борис!</pre></div></figure>
+  <p>Слово «Привет» записано в программе один раз — в заголовке функции. Основная программа его не повторяет. Если обычное приветствие поменяется, исправить нужно одно место.</p>
+  <div class="note warn"><span class="tag">Ловушка</span>
+    <p>Значение по умолчанию создаётся один раз — когда Python читает строку <code>def</code>. Пустой список или словарь по умолчанию получается общим для всех вызовов.</p>
+  </div>
+  <figure class="code"><figcaption><span class="code-name">default_list.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">add_mark</span>(<span class="t-v">mark</span>, <span class="t-v">marks</span>=[]):</span>
+<span class="l">    <span class="t-v">marks</span>.<span class="t-f">append</span>(<span class="t-v">mark</span>)</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">marks</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">add_mark</span>(<span class="t-n">5</span>))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">add_mark</span>(<span class="t-n">3</span>))     <span class="t-m"># ждём [3]</span></span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">[5]
+[5, 3]</pre></div></figure>
+  <p>Второй вызов получил тот же самый список, где уже лежит пятёрка. Поэтому по умолчанию ставят число, строку, <code>True</code>, <code>False</code> или <code>None</code>. Если нужен новый список, его создают внутри функции:</p>
+  <figure class="code"><figcaption><span class="code-name">default_none.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">add_mark</span>(<span class="t-v">mark</span>, <span class="t-v">marks</span>=<span class="t-k">None</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">marks</span> <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="l">        <span class="t-v">marks</span> = []         <span class="t-m"># новый список при каждом вызове</span></span>
+<span class="l">    <span class="t-v">marks</span>.<span class="t-f">append</span>(<span class="t-v">mark</span>)</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">marks</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">add_mark</span>(<span class="t-n">5</span>))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">add_mark</span>(<span class="t-n">3</span>))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">[5]
+[3]</pre></div></figure>
+
+  <div class="lab" id="w-call">
+    <div class="lab-head"><b>Тренажёр 1</b><h3>Собери вызов</h3></div>
+    <div class="lab-body">
+      <p>Функция печатает три своих параметра: <code>print(a, b, c)</code>. Выбери заголовок и собери вызов из кнопок: каждое нажатие добавляет один аргумент. Числа без имени — позиционные аргументы, зелёные кнопки — именованные. Попробуй нарушить каждое правило из таблицы.</p>
+      <p class="pick">Заголовок функции:</p>
+      <div class="chipset" id="kw-head" role="group" aria-label="Заголовок функции">
+        <button type="button" data-h="0" aria-pressed="true">def f(a, b, c):</button>
+        <button type="button" data-h="1" aria-pressed="false">def f(a, b, c=9):</button>
+        <button type="button" data-h="2" aria-pressed="false">def f(a, b=5, c=9):</button>
+      </div>
+      <p class="pick">Аргументы:</p>
+      <div class="op-buttons" id="kw-pool" role="group" aria-label="Аргументы">
+        <button type="button" data-v="1">1</button>
+        <button type="button" data-v="2">2</button>
+        <button type="button" data-v="3">3</button>
+        <button type="button" data-v="4">4</button>
+        <button type="button" class="kw" data-k="a" data-v="7">a=7</button>
+        <button type="button" class="kw" data-k="b" data-v="8">b=8</button>
+        <button type="button" class="kw" data-k="c" data-v="0">c=0</button>
+        <button type="button" class="kw" data-k="d" data-v="6">d=6</button>
+        <button type="button" class="tool" data-m="back">убрать последний</button>
+        <button type="button" class="tool" data-m="clear">очистить</button>
+      </div>
+      <div class="kv" id="kw-cards" aria-hidden="true"></div>
+      <div class="expr" id="kw-expr" aria-live="polite"></div>
+      <p class="say" id="kw-say"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Значение по умолчанию пишут в заголовке: <code>def greet(name, greeting="Привет"):</code>.</li>
+    <li>Параметры со значением по умолчанию стоят после обычных.</li>
+    <li>Чтобы пропустить параметр в середине, следующий передают по имени.</li>
+    <li>По умолчанию — число, строка, <code>True</code>, <code>False</code> или <code>None</code>, но не список и не словарь.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="sec" id="scope" data-toc="Локальные и глобальные">
+  <header class="sec-head"><span class="sec-num">3</span><div><h2>Локальные и глобальные</h2><p>Кто какую переменную видит</p></div></header>
+  <p>Переменная, созданная внутри функции, называется <span class="term">локальной</span>. Параметры — тоже локальные переменные. Локальная переменная появляется при вызове и исчезает, когда функция закончилась. Снаружи её не видно. Переменная, созданная в основной программе, вне всех функций, называется <span class="term">глобальной</span>. Часть программы, где имя переменной видно, называют <span class="term">областью видимости</span>.</p>
+  <p>Глобальную переменную функция может прочитать. Ты уже видел это в прошлой лекции: функция <code>price_of</code> читала словарь цен.</p>
+  <figure class="code"><figcaption><span class="code-name">read_global.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">rate</span> = <span class="t-n">0.2</span>                     <span class="t-m"># глобальная переменная</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">tax</span>(<span class="t-v">price</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">price</span> * <span class="t-v">rate</span>        <span class="t-m"># функция читает глобальную rate</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">tax</span>(<span class="t-n">100</span>))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">20.0</pre></div></figure>
+  <p>А что, если функция присвоит значение переменной, у которой есть глобальная тёзка? На слайде лектора три таких случая. Там все три функции называются <code>foo</code>, здесь у них разные имена, чтобы их не путать.</p>
+  <figure class="code"><figcaption><span class="code-name">scope3.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">y</span> = <span class="t-n">3</span>                  <span class="t-m"># глобальная y</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">foo</span>(<span class="t-v">y</span>):</span>
+<span class="l">    <span class="t-v">y</span> = <span class="t-n">5</span>              <span class="t-m"># параметр y — локальная переменная</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">bar</span>():</span>
+<span class="l">    <span class="t-v">y</span> = <span class="t-n">5</span>              <span class="t-m"># новая локальная y</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">baz</span>():</span>
+<span class="l">    <span class="t-v">x</span> = <span class="t-n">7</span>              <span class="t-m"># локальная x</span></span>
+<span class="l">    <span class="t-k">global</span> <span class="t-v">y</span></span>
+<span class="l">    <span class="t-v">y</span> = <span class="t-n">5</span>              <span class="t-m"># меняет глобальную y</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">foo</span>(<span class="t-v">y</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"после foo:"</span>, <span class="t-v">y</span>)</span>
+<span class="l"><span class="t-f">bar</span>()</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"после bar:"</span>, <span class="t-v">y</span>)</span>
+<span class="l"><span class="t-f">baz</span>()</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-s">"после baz:"</span>, <span class="t-v">y</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">после foo: 3
+после bar: 3
+после baz: 5</pre></div></figure>
+  <ul>
+    <li><strong>foo.</strong> Параметр <code>y</code> — локальная переменная функции. У неё то же имя, что у глобальной, но это другая переменная. Такая ситуация называется <span class="term">конфликтом имён</span>, и внутри функции побеждает локальная переменная. Присваивание меняет её, а глобальная <code>y</code> остаётся 3.</li>
+    <li><strong>bar.</strong> Параметров нет, но в теле есть присваивание <code>y = 5</code>. Присваивание внутри функции создаёт новую локальную переменную — даже если глобальная с таким именем уже есть. Глобальная снова не тронута.</li>
+    <li><strong>baz.</strong> Строка <code>global y</code> говорит: «в этой функции <code>y</code> — это глобальная переменная». Теперь присваивание меняет глобальную. А <code>x</code> осталась локальной: после вызова её нигде нет.</li>
+  </ul>
+  <p>Отсюда правило, по которому Python решает, чья переменная. Ещё до вызова он смотрит на тело функции целиком. Если где-то в теле имени присваивается значение, это имя в функции локальное — во всём теле, даже в строках выше присваивания. Если присваивания нет, Python ищет имя снаружи, среди глобальных.</p>
+  <h3>Прочитать до присваивания нельзя</h3>
+  <p>Из этого правила вытекает ошибка, на которой спотыкаются почти все. Функция хочет прибавить единицу к глобальному счётчику:</p>
+  <figure class="code"><figcaption><span class="code-name">counter.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">count</span> = <span class="t-n">0</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">visit</span>():</span>
+<span class="l">    <span class="t-v">count</span> += <span class="t-n">1</span>         <span class="t-m"># это присваивание: count = count + 1</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">count</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">visit</span>())</span></code></pre><div class="out err"><div class="out-label"><span>Ошибка</span></div><pre class="scroll" tabindex="0">Traceback (most recent call last):
+  File "counter.py", line 9, in &lt;module&gt;
+    print(visit())
+  File "counter.py", line 5, in visit
+    count += 1         # это присваивание: count = count + 1
+UnboundLocalError: cannot access local variable 'count' where it is not associated with a value</pre></div></figure>
+  <p>Запись <code>count += 1</code> — это присваивание <code>count = count + 1</code>. Значит, <code>count</code> в функции локальная. Чтобы посчитать правую часть, нужна локальная <code>count</code>, а значения у неё ещё нет. Python так и пишет: нельзя обратиться к локальной переменной, у которой нет значения. Строки трассировки читаются сверху вниз: сначала вызов в строке 9, под ним строка 5 внутри функции <code>visit</code>, где программа остановилась.</p>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Локальная переменная создана в функции (параметры тоже локальные), глобальная — вне функций.</li>
+    <li>Глобальную переменную функция может прочитать.</li>
+    <li>Присваивание в функции создаёт локальную переменную. Глобальная с тем же именем не меняется.</li>
+    <li><code>count += 1</code> в функции без <code>global</code> даёт <code>UnboundLocalError</code>.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="sec" id="global" data-toc="global и почему без него лучше">
+  <header class="sec-head"><span class="sec-num">4</span><div><h2>global и почему без него лучше</h2><p>Пример лектора с пары</p></div></header>
+  <p>Слово <code>global</code> пишут в начале тела функции: <code>global имя</code>. После этого функция читает и меняет глобальную переменную с этим именем. Лектор показывал на паре такую программу. Попробуй предсказать вывод, прежде чем смотреть ниже. Пользователь ввёл 7.</p>
+  <figure class="code"><figcaption><span class="code-name">lecturer.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">y</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Значение: "</span>))</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">foo</span>(<span class="t-v">a</span>):</span>
+<span class="l">    <span class="t-k">global</span> <span class="t-v">y</span></span>
+<span class="l">    <span class="t-v">y</span> = <span class="t-n">3</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">a</span> * <span class="t-v">y</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">goo</span>(<span class="t-v">a</span>):</span>
+<span class="l">    <span class="t-k">global</span> <span class="t-v">y</span></span>
+<span class="l">    <span class="t-v">y</span> = <span class="t-n">5</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">a</span> * <span class="t-v">y</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">y</span>, <span class="t-f">foo</span>(<span class="t-n">2</span>))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">foo</span>(<span class="t-n">2</span>), <span class="t-v">y</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">goo</span>(<span class="t-n">2</span>), <span class="t-v">y</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">Значение: <span class="typed">7</span>
+7 6
+6 3
+10 5</pre></div></figure>
+  <p>Разгадка в том, что <code>print</code> вычисляет свои аргументы по очереди, слева направо. В первой строке сначала прочитана <code>y</code> — она ещё 7. Потом вызвана <code>foo(2)</code>: она поменяла глобальную <code>y</code> на 3 и вернула 6. Во второй строке порядок обратный: сначала вызов, и только потом <code>y</code>, уже равная 3. Одна и та же переменная в одной строке программы может иметь разные значения — в зависимости от того, какая функция успела её изменить.</p>
+  <h3>Почему глобальных переменных избегают</h3>
+  <p>На слайде лектора два совета: «избегайте конфликтов имён» и «избегайте глобальных переменных». Вот почему:</p>
+  <ul>
+    <li><strong>Скрытая зависимость.</strong> По вызову <code>foo(2)</code> не видно, что он меняет <code>y</code>. Результат функции зависит не только от её аргументов.</li>
+    <li><strong>Трудно искать ошибку.</strong> Глобальную переменную может изменить любая функция. Если значение неверное, виноватой может оказаться каждая.</li>
+    <li><strong>Важен порядок вызовов.</strong> Как в примере выше: переставишь две строки — получишь другой вывод.</li>
+  </ul>
+  <p>Как без них? Всё, что нужно функции, приходит через параметры. Всё, что она насчитала, уходит через <code>return</code>. Сравни две версии одной программы.</p>
+  <figure class="code"><figcaption><span class="code-name">score_global.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">score</span> = <span class="t-n">0</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">win</span>(<span class="t-v">points</span>):</span>
+<span class="l">    <span class="t-k">global</span> <span class="t-v">score</span></span>
+<span class="l">    <span class="t-v">score</span> = <span class="t-v">score</span> + <span class="t-v">points</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">win</span>(<span class="t-n">10</span>)</span>
+<span class="l"><span class="t-f">win</span>(<span class="t-n">5</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">score</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">15</pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">score_return.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-k">def</span> <span class="t-f">win</span>(<span class="t-v">score</span>, <span class="t-v">points</span>):</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">score</span> + <span class="t-v">points</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-v">score</span> = <span class="t-n">0</span></span>
+<span class="l"><span class="t-v">score</span> = <span class="t-f">win</span>(<span class="t-v">score</span>, <span class="t-n">10</span>)</span>
+<span class="l"><span class="t-v">score</span> = <span class="t-f">win</span>(<span class="t-v">score</span>, <span class="t-n">5</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">score</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">15</pre></div></figure>
+  <p>Результат один и тот же. Но во второй версии функция честная: по вызову <code>win(score, 10)</code> видно, с какими данными она работает, а по строке <code>score = ...</code> — что меняется. Такую функцию можно проверить отдельно: <code>win(0, 10)</code> всегда даёт 10.</p>
+  <p>Конфликтов имён тоже лучше избегать. В <code>score_return.py</code> параметр функции и глобальная переменная называются одинаково — <code>score</code>. Программа работает верно, но читающий может решить, что функция меняет глобальную <code>score</code>. Надёжнее давать параметрам свои имена.</p>
+  <div class="note kr"><span class="tag">На КР</span>
+    <p>Лектор ведёт к программе без глобальных переменных. В задании слайда 63 глобальными могут быть только два словаря, в задании слайда 68 — ни одной переменной. Слово <code>global</code> нужно знать и уметь объяснить, но в решении контрольной оно скорее минус.</p>
+  </div>
+
+  <div class="lab" id="w-scope">
+    <div class="lab-head"><b>Тренажёр 2</b><h3>Где живёт переменная</h3></div>
+    <div class="lab-body">
+      <p>Выбери программу и нажимай «Шаг». Справа видно глобальные переменные и переменные функции, пока она выполняется. Цветом выделено значение, которое только что изменилось.</p>
+      <div class="chipset" data-role="progs" role="group" aria-label="Программа">
+        <button type="button" aria-pressed="true">параметр</button>
+        <button type="button" aria-pressed="false">присваивание</button>
+        <button type="button" aria-pressed="false">global</button>
+        <button type="button" aria-pressed="false">count += 1</button>
+        <button type="button" aria-pressed="false">пример лектора</button>
+      </div>
+      <div class="st-grid">
+        <div>
+          <ol class="steplist" data-prog="0" aria-label="Программа">
+            <li><code class="py"><span class="t-v">y</span> = <span class="t-n">3</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">foo</span>(<span class="t-v">y</span>):</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">y</span> = <span class="t-n">5</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">foo</span>(<span class="t-v">y</span>)</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-v">y</span>)</code><span class="flag"></span></li>
+          </ol>
+          <ol class="steplist" data-prog="1" aria-label="Программа" hidden>
+            <li><code class="py"><span class="t-v">y</span> = <span class="t-n">3</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">bar</span>():</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">y</span> = <span class="t-n">5</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">bar</span>()</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-v">y</span>)</code><span class="flag"></span></li>
+          </ol>
+          <ol class="steplist" data-prog="2" aria-label="Программа" hidden>
+            <li><code class="py"><span class="t-v">y</span> = <span class="t-n">3</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">baz</span>():</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">x</span> = <span class="t-n">7</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-k">global</span> <span class="t-v">y</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">y</span> = <span class="t-n">5</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">baz</span>()</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-v">y</span>)</code><span class="flag"></span></li>
+          </ol>
+          <ol class="steplist" data-prog="3" aria-label="Программа" hidden>
+            <li><code class="py"><span class="t-v">count</span> = <span class="t-n">0</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">visit</span>():</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">count</span> += <span class="t-n">1</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-c">return</span> <span class="t-v">count</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-f">visit</span>())</code><span class="flag"></span></li>
+          </ol>
+          <ol class="steplist" data-prog="4" aria-label="Программа" hidden>
+            <li><code class="py"><span class="t-v">y</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Значение: "</span>))</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">foo</span>(<span class="t-v">a</span>):</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-k">global</span> <span class="t-v">y</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">y</span> = <span class="t-n">3</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-c">return</span> <span class="t-v">a</span> * <span class="t-v">y</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">goo</span>(<span class="t-v">a</span>):</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-k">global</span> <span class="t-v">y</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">y</span> = <span class="t-n">5</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-c">return</span> <span class="t-v">a</span> * <span class="t-v">y</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-v">y</span>, <span class="t-f">foo</span>(<span class="t-n">2</span>))</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-f">foo</span>(<span class="t-n">2</span>), <span class="t-v">y</span>)</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-f">goo</span>(<span class="t-n">2</span>), <span class="t-v">y</span>)</code><span class="flag"></span></li>
+          </ol>
+        </div>
+        <div aria-live="polite">
+          <div class="frame g"><small>Глобальные переменные</small><div class="lp-vars" data-role="g"></div></div>
+          <div class="frame" data-role="lf"><small data-role="lt"></small><div class="lp-vars" data-role="l"></div></div>
+          <div class="screen"><small>Что на экране</small><span data-role="screen"></span></div>
+        </div>
+      </div>
+      <p class="say" data-role="say"></p>
+      <div class="row" style="margin-top:.9rem">
+        <button class="btn ghost" type="button" data-role="prev">← Назад</button>
+        <button class="btn" type="button" data-role="next">Шаг →</button>
+        <button class="btn ghost" type="button" data-role="reset">Сначала</button>
+        <span class="count" data-role="count"></span>
+      </div>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li><code>global имя</code> в начале функции — и функция меняет глобальную переменную.</li>
+    <li><code>print(a, b)</code> вычисляет аргументы слева направо; вызов функции между ними может изменить глобальную переменную.</li>
+    <li>Лучше без глобальных: данные — через параметры, результат — через <code>return</code>.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="sec" id="dicts" data-toc="Словари в функциях">
+  <header class="sec-head"><span class="sec-num">5</span><div><h2>Словари в функциях</h2><p>Меняем без global, номер выдаёт система</p></div></header>
+  <p>Задание лектора разрешает два глобальных словаря. Функции должны их менять: зачислять студентов, ставить оценки. Нужен ли для этого <code>global</code>? Нет — если менять содержимое словаря, а не присваивать имени новый словарь.</p>
+  <figure class="code"><figcaption><span class="code-name">stock.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">stock</span> = {<span class="t-s">"яблоки"</span>: <span class="t-n">10</span>, <span class="t-s">"груши"</span>: <span class="t-n">4</span>}</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">sell</span>(<span class="t-v">item</span>, <span class="t-v">amount</span>):</span>
+<span class="l">    <span class="t-v">stock</span>[<span class="t-v">item</span>] = <span class="t-v">stock</span>[<span class="t-v">item</span>] - <span class="t-v">amount</span>     <span class="t-m"># меняем содержимое</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">clear_all</span>():</span>
+<span class="l">    <span class="t-v">stock</span> = {}                             <span class="t-m"># новая локальная!</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">sell</span>(<span class="t-s">"яблоки"</span>, <span class="t-n">3</span>)</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">stock</span>)</span>
+<span class="l"><span class="t-f">clear_all</span>()</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">stock</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">{'яблоки': 7, 'груши': 4}
+{'яблоки': 7, 'груши': 4}</pre></div></figure>
+  <p>Разница в том, что стоит слева от знака <code>=</code>.</p>
+  <ul>
+    <li><code>stock[item] = ...</code> — это не присваивание имени <code>stock</code>. Python находит словарь по имени — глобальный, ведь своего у функции нет — и меняет значение внутри него. Изменение видно всей программе.</li>
+    <li><code>stock = {}</code> — присваивание имени. По правилу из раздела 3 оно создаёт локальную переменную. Функция получила свой пустой словарь, а глобальный не тронут.</li>
+  </ul>
+  <div class="note kr"><span class="tag">Правило</span>
+    <p><code>global</code> нужен, только чтобы присвоить новое значение самому имени. Чтобы менять содержимое — <code>d[k] = v</code>, <code>d[k]["grades"][s] = g</code>, <code>items.append(x)</code>, — <code>global</code> не нужен. Почему Python устроен именно так, разберём на следующей лекции.</p>
+  </div>
+  <h3>Номер выдаёт система</h3>
+  <p>В задании лектора номер студента выдаёт сама программа. Номер должен быть уникальным: два студента с одним номером — беда. Надёжный способ — найти самый большой из выданных номеров и прибавить единицу.</p>
+  <figure class="code"><figcaption><span class="code-name">cards.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">cards</span> = {<span class="t-n">101</span>: <span class="t-s">"Анна"</span>, <span class="t-n">102</span>: <span class="t-s">"Борис"</span>, <span class="t-n">104</span>: <span class="t-s">"Вера"</span>}</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># new_number: -&gt; int</span></span>
+<span class="l"><span class="t-m"># Свободный номер карты: на единицу больше самого большого.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">new_number</span>():</span>
+<span class="l">    <span class="t-v">largest</span> = <span class="t-n">0</span></span>
+<span class="l">    <span class="t-c">for</span> <span class="t-v">number</span> <span class="t-k">in</span> <span class="t-v">cards</span>:</span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">number</span> &gt; <span class="t-v">largest</span>:</span>
+<span class="l">            <span class="t-v">largest</span> = <span class="t-v">number</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">largest</span> + <span class="t-n">1</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># register: str -&gt; int</span></span>
+<span class="l"><span class="t-m"># Записывает клиента и возвращает номер его карты.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">register</span>(<span class="t-v">name</span>):</span>
+<span class="l">    <span class="t-v">number</span> = <span class="t-f">new_number</span>()</span>
+<span class="l">    <span class="t-v">cards</span>[<span class="t-v">number</span>] = <span class="t-v">name</span>        <span class="t-m"># меняем содержимое: global не нужен</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">number</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">register</span>(<span class="t-s">"Глеб"</span>))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">register</span>(<span class="t-s">"Дина"</span>))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-v">cards</span>)</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">105
+106
+{101: 'Анна', 102: 'Борис', 104: 'Вера', 105: 'Глеб', 106: 'Дина'}</pre></div></figure>
+  <p>Цикл по словарю перебирает его ключи — то есть номера. Короче то же самое делает <code>max(cards) + 1</code>: <code>max</code> тоже перебирает ключи. Но для пустого словаря <code>max</code> выдаст ошибку, а цикл вернёт 1.</p>
+  <div class="note warn"><span class="tag">Ловушка</span>
+    <p>Номер нельзя считать по количеству записей. Номера выдаются не подряд: клиента с номером 103 уже нет. Формула <code>100 + len(cards) + 1</code> дала бы 104 — и новая запись затёрла бы Веру. А отдельная переменная-счётчик была бы ещё одной глобальной переменной.</p>
+  </div>
+  <h3>Меню тоже в функцию</h3>
+  <p>Остался последний шаг. Переменные основной программы — глобальные. Если меню написано в основной программе, его переменные <code>choice</code>, <code>name</code>, <code>number</code> тоже глобальные. Чтобы глобальными остались только словари, меню прячут в функцию. Её принято называть <code>main</code> — «главная». Основная программа сводится к одной строке — вызову <code>main()</code>.</p>
+  <figure class="code"><figcaption><span class="code-name">skeleton.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-v">cards</span> = {<span class="t-n">101</span>: <span class="t-s">"Анна"</span>, <span class="t-n">102</span>: <span class="t-s">"Борис"</span>, <span class="t-n">104</span>: <span class="t-s">"Вера"</span>}   <span class="t-m"># только данные</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">register</span>(<span class="t-v">name</span>):</span>
+<span class="l">    ...</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">main</span>():</span>
+<span class="l">    <span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">        <span class="t-v">choice</span> = <span class="t-f">input</span>(<span class="t-s">"Выбор: "</span>)    <span class="t-m"># choice — локальная переменная</span></span>
+<span class="l">        ...</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">main</span>()                               <span class="t-m"># вся основная программа</span></span></code></pre></figure>
+  <p>Три точки <code>...</code> здесь значат «тут остальной код». Целиком такую программу соберём в практикуме.</p>
+
+  <div class="lab" id="w-dict">
+    <div class="lab-head"><b>Тренажёр 3</b><h3>Словарь в функции</h3></div>
+    <div class="lab-body">
+      <p>Три маленькие программы со словарём. Нажимай «Шаг» и следи за рамкой глобальных переменных.</p>
+      <div class="chipset" data-role="progs" role="group" aria-label="Программа">
+        <button type="button" aria-pressed="true">меняем содержимое</button>
+        <button type="button" aria-pressed="false">присваиваем заново</button>
+        <button type="button" aria-pressed="false">новый номер</button>
+      </div>
+      <div class="st-grid">
+        <div>
+          <ol class="steplist" data-prog="0" aria-label="Программа">
+            <li><code class="py"><span class="t-v">stock</span> = {<span class="t-s">"яблоки"</span>: <span class="t-n">10</span>}</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">sell</span>(<span class="t-v">amount</span>):</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">stock</span>[<span class="t-s">"яблоки"</span>] = <span class="t-v">stock</span>[<span class="t-s">"яблоки"</span>] - <span class="t-v">amount</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">sell</span>(<span class="t-n">3</span>)</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-v">stock</span>)</code><span class="flag"></span></li>
+          </ol>
+          <ol class="steplist" data-prog="1" aria-label="Программа" hidden>
+            <li><code class="py"><span class="t-v">stock</span> = {<span class="t-s">"яблоки"</span>: <span class="t-n">10</span>}</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">clear_all</span>():</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">stock</span> = {}</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">clear_all</span>()</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-v">stock</span>)</code><span class="flag"></span></li>
+          </ol>
+          <ol class="steplist" data-prog="2" aria-label="Программа" hidden>
+            <li><code class="py"><span class="t-v">cards</span> = {<span class="t-n">101</span>: <span class="t-s">"Анна"</span>, <span class="t-n">104</span>: <span class="t-s">"Вера"</span>}</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-k">def</span> <span class="t-f">register</span>(<span class="t-v">name</span>):</code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">number</span> = <span class="t-f">max</span>(<span class="t-v">cards</span>) + <span class="t-n">1</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-v">cards</span>[<span class="t-v">number</span>] = <span class="t-v">name</span></code><span class="flag"></span></li>
+            <li><code class="py">    <span class="t-c">return</span> <span class="t-v">number</span></code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-f">register</span>(<span class="t-s">"Глеб"</span>))</code><span class="flag"></span></li>
+            <li><code class="py"><span class="t-f">print</span>(<span class="t-v">cards</span>)</code><span class="flag"></span></li>
+          </ol>
+        </div>
+        <div aria-live="polite">
+          <div class="frame g"><small>Глобальные переменные</small><div class="lp-vars" data-role="g"></div></div>
+          <div class="frame" data-role="lf"><small data-role="lt"></small><div class="lp-vars" data-role="l"></div></div>
+          <div class="screen"><small>Что на экране</small><span data-role="screen"></span></div>
+        </div>
+      </div>
+      <p class="say" data-role="say"></p>
+      <div class="row" style="margin-top:.9rem">
+        <button class="btn ghost" type="button" data-role="prev">← Назад</button>
+        <button class="btn" type="button" data-role="next">Шаг →</button>
+        <button class="btn ghost" type="button" data-role="reset">Сначала</button>
+        <span class="count" data-role="count"></span>
+      </div>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Содержимое глобального словаря функция меняет без <code>global</code>: <code>d[k] = v</code>.</li>
+    <li><code>d = {}</code> внутри функции создаёт локальную переменную, глобальный словарь не меняется.</li>
+    <li>Новый уникальный номер — самый большой номер плюс один.</li>
+    <li>Меню прячут в функцию <code>main()</code>, чтобы его переменные были локальными.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="sec" id="check" data-toc="Проверка аргументов">
+  <header class="sec-head"><span class="sec-num">6</span><div><h2>Проверка аргументов</h2><p>Тип, длина и None — как у лектора</p></div></header>
+  <p>Это требование из задания лектора про смешанное произведение векторов ты уже выполнял в лабе 6: если a, b или c — не кортеж из трёх чисел, функция возвращает <code>None</code>. Лектор на паре написал для этого свою функцию проверки. Сначала напомним, как работает функция <code>type</code>: она возвращает тип значения, а тип сравнивают с названием типа.</p>
+  <div class="tbl-wrap scroll" tabindex="0"><table class="evals"><thead><tr><th>Выражение</th><th>Результат</th><th>Пояснение</th></tr></thead><tbody><tr><td><code><span class="t-t">type</span>((<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>))</code></td><td><code class="res">&lt;class 'tuple'&gt;</code></td><td>Кортеж.</td></tr><tr><td><code><span class="t-t">type</span>([<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>])</code></td><td><code class="res">&lt;class 'list'&gt;</code></td><td>Список.</td></tr><tr><td><code><span class="t-t">type</span>(<span class="t-n">2.5</span>)</code></td><td><code class="res">&lt;class 'float'&gt;</code></td><td>Дробное число.</td></tr><tr><td><code><span class="t-t">type</span>((<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>)) == <span class="t-t">tuple</span></code></td><td><code class="res">True</code></td><td>Это кортеж? Да.</td></tr><tr><td><code><span class="t-t">type</span>(<span class="t-s">"5"</span>) == <span class="t-t">int</span></code></td><td><code class="res">False</code></td><td>Строка «5» — не целое число.</td></tr></tbody></table></div>
+  <p>Теперь проверка целиком. Это функция лектора, только записанная короче.</p>
+  <figure class="code"><figcaption><span class="code-name">vector.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-c">import</span> <span class="t-t">math</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># parameter_ok: (f,f,f) -&gt; bool</span></span>
+<span class="l"><span class="t-m"># True, если x — кортеж из трёх чисел.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">parameter_ok</span>(<span class="t-v">x</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-t">type</span>(<span class="t-v">x</span>) != <span class="t-t">tuple</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-c">if</span> <span class="t-f">len</span>(<span class="t-v">x</span>) != <span class="t-n">3</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-c">for</span> <span class="t-v">value</span> <span class="t-k">in</span> <span class="t-v">x</span>:</span>
+<span class="l">        <span class="t-c">if</span> <span class="t-t">type</span>(<span class="t-v">value</span>) != <span class="t-t">int</span> <span class="t-k">and</span> <span class="t-t">type</span>(<span class="t-v">value</span>) != <span class="t-t">float</span>:</span>
+<span class="l">            <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">True</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># length: (f,f,f) -&gt; f</span></span>
+<span class="l"><span class="t-m"># Длина вектора. None, если вектор задан неверно.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">length</span>(<span class="t-v">v</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-k">not</span> <span class="t-f">parameter_ok</span>(<span class="t-v">v</span>):</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">None</span></span>
+<span class="l">    (<span class="t-v">v1</span>, <span class="t-v">v2</span>, <span class="t-v">v3</span>) = <span class="t-v">v</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-t">math</span>.<span class="t-f">sqrt</span>(<span class="t-v">v1</span> ** <span class="t-n">2</span> + <span class="t-v">v2</span> ** <span class="t-n">2</span> + <span class="t-v">v3</span> ** <span class="t-n">2</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">length</span>((<span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">6</span>)))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">length</span>((<span class="t-n">1.5</span>, <span class="t-n">2</span>, <span class="t-n">6</span>)))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">length</span>([<span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">6</span>]))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">length</span>((<span class="t-n">2</span>, <span class="t-n">3</span>)))</span>
+<span class="l"><span class="t-f">print</span>(<span class="t-f">length</span>((<span class="t-n">2</span>, <span class="t-s">"3"</span>, <span class="t-n">6</span>)))</span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span></div><pre class="scroll" tabindex="0">7.0
+6.5
+None
+None
+None</pre></div></figure>
+  <p>Порядок проверок важен. Сначала тип: у числа 7 нет длины, и <code>len(7)</code> остановил бы программу. Потом длина: кортеж из двух чисел нельзя распаковать в три переменные. И только потом — тип каждого элемента. Строка <code>(v1, v2, v3) = v</code> — распаковка кортежа, как у лектора. Скобки слева можно не писать.</p>
+  <p>Посмотри на сигнатуры. Лектор записывает типы коротко: <code>f</code> — дробное число, <code>(f,f,f)</code> — кортеж из трёх дробных чисел. Часто он пишет сигнатуру прямо в строке <code>def</code>: <code>def cross_product(a, b): # (f,f,f) (f,f,f) -> (f,f,f)</code>. В первой контрольной сигнатура в условии была записана словами: <code>dist: str str -> int</code>. Годится любая запись. Главное, чтобы сигнатура была.</p>
+  <div class="note kr"><span class="tag">На КР</span>
+    <p>Требование «при неверных входных данных функция возвращает <code>None</code>» вполне может встретиться в третьей контрольной. Тогда в начале функции — проверка, в сигнатуре и комментарии — что функция получает и когда возвращает <code>None</code>, а в программе — проверка результата через <code>is None</code>.</p>
+  </div>
+
+  <div class="lab" id="w-check">
+    <div class="lab-head"><b>Тренажёр 4</b><h3>Проверка аргумента</h3></div>
+    <div class="lab-body">
+      <p>Выбери, что передать в <code>parameter_ok</code>, и посмотри, на какой проверке функция остановится.</p>
+      <div class="chipset" id="pc-vals" role="group" aria-label="Аргумент">
+        <button type="button" data-kind="tuple" data-items="int int int" aria-pressed="true">(2, 3, 6)</button>
+        <button type="button" data-kind="tuple" data-items="float int int" aria-pressed="false">(1.5, -2, 0)</button>
+        <button type="button" data-kind="list" data-items="int int int" aria-pressed="false">[2, 3, 6]</button>
+        <button type="button" data-kind="tuple" data-items="int int" aria-pressed="false">(2, 3)</button>
+        <button type="button" data-kind="tuple" data-items="int str int" aria-pressed="false">(2, "3", 6)</button>
+        <button type="button" data-kind="int" data-items="" aria-pressed="false">7</button>
+        <button type="button" data-kind="tuple" data-items="int int int int" aria-pressed="false">(2, 3, 6, 1)</button>
+      </div>
+      <ol class="steplist" id="pc-code" aria-label="Функция parameter_ok">
+        <li><code class="py"><span class="t-k">def</span> <span class="t-f">parameter_ok</span>(<span class="t-v">x</span>):</code><span class="flag"></span></li>
+        <li><code class="py">    <span class="t-c">if</span> <span class="t-t">type</span>(<span class="t-v">x</span>) != <span class="t-t">tuple</span>:</code><span class="flag"></span></li>
+        <li><code class="py">        <span class="t-c">return</span> <span class="t-k">False</span></code><span class="flag"></span></li>
+        <li><code class="py">    <span class="t-c">if</span> <span class="t-f">len</span>(<span class="t-v">x</span>) != <span class="t-n">3</span>:</code><span class="flag"></span></li>
+        <li><code class="py">        <span class="t-c">return</span> <span class="t-k">False</span></code><span class="flag"></span></li>
+        <li><code class="py">    <span class="t-c">for</span> <span class="t-v">value</span> <span class="t-k">in</span> <span class="t-v">x</span>:</code><span class="flag"></span></li>
+        <li><code class="py">        <span class="t-c">if</span> <span class="t-t">type</span>(<span class="t-v">value</span>) != <span class="t-t">int</span> <span class="t-k">and</span> <span class="t-t">type</span>(<span class="t-v">value</span>) != <span class="t-t">float</span>:</code><span class="flag"></span></li>
+        <li><code class="py">            <span class="t-c">return</span> <span class="t-k">False</span></code><span class="flag"></span></li>
+        <li><code class="py">    <span class="t-c">return</span> <span class="t-k">True</span></code><span class="flag"></span></li>
+      </ol>
+      <div class="cells" id="pc-cells" aria-hidden="true"></div>
+      <div class="expr" id="pc-expr" aria-live="polite"></div>
+      <p class="say" id="pc-say"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li><code>type(x) == tuple</code>, <code>type(v) == int or type(v) == float</code> — проверка типов.</li>
+    <li>Порядок проверок: тип, длина, элементы.</li>
+    <li>Неверные данные — <code>return None</code> в начале функции, в программе — <code>is None</code>.</li>
+  </ul></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="sec" id="club" data-toc="Практикум: фитнес-клуб">
+  <header class="sec-head"><span class="sec-num">7</span><div><h2>Практикум: фитнес-клуб</h2><p>Собираем всё вместе</p></div></header>
+  <p>Пишем программу в виде задания с контрольной. Фитнес-клуб хранит тарифы и клиентов. В каждом тарифе свои зоны: тренажёры, бассейн, сауна. У клиента есть номер карты, имя, тариф и счёт посещений по зонам. Глобальными переменными могут быть только два словаря: тарифы и клиенты.</p>
+  <ul>
+    <li><strong>a)</strong> Функции: <code>add_tariff: str list -> bool</code> добавляет тариф; <code>register: str str -> int</code> записывает клиента, а номер карты выдаёт сама; <code>add_visit: int str int -> bool</code> отмечает посещения зоны, по умолчанию одно.</li>
+    <li><strong>b)</strong> Меню, которое вызывает эти функции.</li>
+    <li><strong>c)</strong> В комментариях объяснить, почему функциям не нужен <code>global</code>.</li>
+  </ul>
+  <figure class="code"><figcaption><span class="code-name">Ivanov.py</span><button class="copy" type="button">Копировать</button></figcaption><pre class="scroll" tabindex="0"><code><span class="l"><span class="t-m"># Глобальные переменные — только два словаря.</span></span>
+<span class="l"><span class="t-v">tariffs</span> = {</span>
+<span class="l">    <span class="t-s">"утро"</span>: [<span class="t-s">"тренажёры"</span>],</span>
+<span class="l">    <span class="t-s">"полный"</span>: [<span class="t-s">"тренажёры"</span>, <span class="t-s">"бассейн"</span>, <span class="t-s">"сауна"</span>],</span>
+<span class="l">}</span>
+<span class="l"><span class="t-v">members</span> = {</span>
+<span class="l">    <span class="t-n">501</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Анна"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"полный"</span>,</span>
+<span class="l">          <span class="t-s">"visits"</span>: {<span class="t-s">"бассейн"</span>: <span class="t-n">2</span>}},</span>
+<span class="l">    <span class="t-n">502</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Борис"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"утро"</span>, <span class="t-s">"visits"</span>: {}},</span>
+<span class="l">    <span class="t-n">504</span>: {<span class="t-s">"name"</span>: <span class="t-s">"Вера"</span>, <span class="t-s">"tariff"</span>: <span class="t-s">"полный"</span>,</span>
+<span class="l">          <span class="t-s">"visits"</span>: {<span class="t-s">"сауна"</span>: <span class="t-n">1</span>}},</span>
+<span class="l">}</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># a) add_tariff: str list -&gt; bool</span></span>
+<span class="l"><span class="t-m"># Новый тариф. False, если такой тариф уже есть.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">add_tariff</span>(<span class="t-v">name</span>, <span class="t-v">zones</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">name</span> <span class="t-k">in</span> <span class="t-v">tariffs</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-v">tariffs</span>[<span class="t-v">name</span>] = <span class="t-v">zones</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">True</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># a) register: str str -&gt; int</span></span>
+<span class="l"><span class="t-m"># Записывает клиента и возвращает номер карты.</span></span>
+<span class="l"><span class="t-m"># None, если такого тарифа нет.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">register</span>(<span class="t-v">name</span>, <span class="t-v">tariff</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">tariff</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">tariffs</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">None</span></span>
+<span class="l">    <span class="t-v">number</span> = <span class="t-n">0</span></span>
+<span class="l">    <span class="t-c">for</span> <span class="t-v">key</span> <span class="t-k">in</span> <span class="t-v">members</span>:              <span class="t-m"># самый большой номер карты</span></span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">key</span> &gt; <span class="t-v">number</span>:</span>
+<span class="l">            <span class="t-v">number</span> = <span class="t-v">key</span></span>
+<span class="l">    <span class="t-v">number</span> += <span class="t-n">1</span></span>
+<span class="l">    <span class="t-v">members</span>[<span class="t-v">number</span>] = {<span class="t-s">"name"</span>: <span class="t-v">name</span>, <span class="t-s">"tariff"</span>: <span class="t-v">tariff</span>,</span>
+<span class="l">                       <span class="t-s">"visits"</span>: {}}</span>
+<span class="l">    <span class="t-c">return</span> <span class="t-v">number</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># a) add_visit: int str int -&gt; bool</span></span>
+<span class="l"><span class="t-m"># Отмечает посещения зоны, по умолчанию одно. False, если</span></span>
+<span class="l"><span class="t-m"># клиента нет, зоны нет в его тарифе или count меньше 1.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">add_visit</span>(<span class="t-v">number</span>, <span class="t-v">zone</span>, <span class="t-v">count</span>=<span class="t-n">1</span>):</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">number</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">members</span> <span class="t-k">or</span> <span class="t-v">count</span> &lt; <span class="t-n">1</span>:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-v">member</span> = <span class="t-v">members</span>[<span class="t-v">number</span>]</span>
+<span class="l">    <span class="t-c">if</span> <span class="t-v">zone</span> <span class="t-k">not</span> <span class="t-k">in</span> <span class="t-v">tariffs</span>[<span class="t-v">member</span>[<span class="t-s">"tariff"</span>]]:</span>
+<span class="l">        <span class="t-c">return</span> <span class="t-k">False</span></span>
+<span class="l">    <span class="t-v">visits</span> = <span class="t-v">member</span>[<span class="t-s">"visits"</span>]</span>
+<span class="l">    <span class="t-v">visits</span>[<span class="t-v">zone</span>] = <span class="t-v">visits</span>.<span class="t-f">get</span>(<span class="t-v">zone</span>, <span class="t-n">0</span>) + <span class="t-v">count</span></span>
+<span class="l">    <span class="t-c">return</span> <span class="t-k">True</span></span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># b) main: -&gt; None</span></span>
+<span class="l"><span class="t-m"># Меню. Все его переменные — локальные.</span></span>
+<span class="l"><span class="t-k">def</span> <span class="t-f">main</span>():</span>
+<span class="l">    <span class="t-c">while</span> <span class="t-k">True</span>:</span>
+<span class="l">        <span class="t-f">print</span>(<span class="t-s">"1 - запись | 2 - посещение | 3 - тариф | 0 - выход"</span>)</span>
+<span class="l">        <span class="t-v">choice</span> = <span class="t-f">input</span>(<span class="t-s">"Выбор: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">        <span class="t-c">if</span> <span class="t-v">choice</span> == <span class="t-s">"1"</span>:</span>
+<span class="l">            <span class="t-v">name</span> = <span class="t-f">input</span>(<span class="t-s">"Имя: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">tariff</span> = <span class="t-f">input</span>(<span class="t-s">"Тариф: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">number</span> = <span class="t-f">register</span>(<span class="t-v">name</span>, <span class="t-v">tariff</span>)</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-v">number</span> <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-s">"Такого тарифа нет"</span>)</span>
+<span class="l">            <span class="t-c">else</span>:</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Клиент записан, карта </span><span class="t-k">{</span><span class="t-v">number</span><span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l">        <span class="t-c">elif</span> <span class="t-v">choice</span> == <span class="t-s">"2"</span>:</span>
+<span class="l">            <span class="t-v">number</span> = <span class="t-t">int</span>(<span class="t-f">input</span>(<span class="t-s">"Карта: "</span>))</span>
+<span class="l">            <span class="t-v">zone</span> = <span class="t-f">input</span>(<span class="t-s">"Зона: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">text</span> = <span class="t-f">input</span>(<span class="t-s">"Сколько раз (Enter - один): "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-v">text</span> == <span class="t-s">""</span>:</span>
+<span class="l">                <span class="t-v">done</span> = <span class="t-f">add_visit</span>(<span class="t-v">number</span>, <span class="t-v">zone</span>)</span>
+<span class="l">            <span class="t-c">else</span>:</span>
+<span class="l">                <span class="t-v">done</span> = <span class="t-f">add_visit</span>(<span class="t-v">number</span>, <span class="t-v">zone</span>, <span class="t-v">count</span>=<span class="t-t">int</span>(<span class="t-v">text</span>))</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-v">done</span>:</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-k">f</span><span class="t-s">"Посещения: </span><span class="t-k">{</span><span class="t-v">members</span>[<span class="t-v">number</span>][<span class="t-s">'visits'</span>]<span class="t-k">}</span><span class="t-s">"</span>)</span>
+<span class="l">            <span class="t-c">else</span>:</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-s">"Отметить нельзя"</span>)</span>
+<span class="l">        <span class="t-c">elif</span> <span class="t-v">choice</span> == <span class="t-s">"3"</span>:</span>
+<span class="l">            <span class="t-v">name</span> = <span class="t-f">input</span>(<span class="t-s">"Тариф: "</span>).<span class="t-f">strip</span>()</span>
+<span class="l">            <span class="t-v">zones</span> = []</span>
+<span class="l">            <span class="t-c">for</span> <span class="t-v">part</span> <span class="t-k">in</span> <span class="t-f">input</span>(<span class="t-s">"Зоны через запятую: "</span>).<span class="t-f">split</span>(<span class="t-s">","</span>):</span>
+<span class="l">                <span class="t-v">zones</span>.<span class="t-f">append</span>(<span class="t-v">part</span>.<span class="t-f">strip</span>())</span>
+<span class="l">            <span class="t-c">if</span> <span class="t-f">add_tariff</span>(<span class="t-v">name</span>, <span class="t-v">zones</span>):</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-s">"Тариф добавлен"</span>)</span>
+<span class="l">            <span class="t-c">else</span>:</span>
+<span class="l">                <span class="t-f">print</span>(<span class="t-s">"Такой тариф уже есть"</span>)</span>
+<span class="l">        <span class="t-c">elif</span> <span class="t-v">choice</span> == <span class="t-s">"0"</span>:</span>
+<span class="l">            <span class="t-c">break</span></span>
+<span class="l">        <span class="t-c">else</span>:</span>
+<span class="l">            <span class="t-f">print</span>(<span class="t-s">"Такого пункта нет"</span>)</span>
+<span class="l"></span>
+<span class="l"></span>
+<span class="l"><span class="t-f">main</span>()</span>
+<span class="l"></span>
+<span class="l"><span class="t-m"># c) Функции меняют словари без global: они меняют содержимое</span></span>
+<span class="l"><span class="t-m"># (members[number] = ...), а не присваивают имени новый словарь.</span></span>
+<span class="l"><span class="t-m"># Номер карты считается по словарю, поэтому глобальный счётчик</span></span>
+<span class="l"><span class="t-m"># не нужен. Меню — в функции main, его переменные локальные.</span></span></code></pre><div class="out"><div class="out-label"><span>Что на экране</span><span class="out-legend"><span class="typed">так</span> выделен ввод с клавиатуры</span></div><pre class="scroll" tabindex="0">1 - запись | 2 - посещение | 3 - тариф | 0 - выход
+Выбор: <span class="typed">1</span>
+Имя: <span class="typed">Глеб</span>
+Тариф: <span class="typed">утро</span>
+Клиент записан, карта 505
+1 - запись | 2 - посещение | 3 - тариф | 0 - выход
+Выбор: <span class="typed">2</span>
+Карта: <span class="typed">505</span>
+Зона: <span class="typed">тренажёры</span>
+Сколько раз (Enter - один): <span class="typed"></span>
+Посещения: {'тренажёры': 1}
+1 - запись | 2 - посещение | 3 - тариф | 0 - выход
+Выбор: <span class="typed">2</span>
+Карта: <span class="typed">501</span>
+Зона: <span class="typed">бассейн</span>
+Сколько раз (Enter - один): <span class="typed">3</span>
+Посещения: {'бассейн': 5}
+1 - запись | 2 - посещение | 3 - тариф | 0 - выход
+Выбор: <span class="typed">2</span>
+Карта: <span class="typed">502</span>
+Зона: <span class="typed">сауна</span>
+Сколько раз (Enter - один): <span class="typed"></span>
+Отметить нельзя
+1 - запись | 2 - посещение | 3 - тариф | 0 - выход
+Выбор: <span class="typed">3</span>
+Тариф: <span class="typed">вечер</span>
+Зоны через запятую: <span class="typed">бассейн, сауна</span>
+Тариф добавлен
+1 - запись | 2 - посещение | 3 - тариф | 0 - выход
+Выбор: <span class="typed">1</span>
+Имя: <span class="typed">Дина</span>
+Тариф: <span class="typed">вечер</span>
+Клиент записан, карта 506
+1 - запись | 2 - посещение | 3 - тариф | 0 - выход
+Выбор: <span class="typed">0</span></pre></div></figure>
+  <p>Пять наблюдений.</p>
+  <ul>
+    <li><strong>Нигде нет <code>global</code>,</strong> хотя функции меняют оба словаря. Они меняют содержимое: <code>tariffs[name] = zones</code>, <code>members[number] = ...</code>, <code>visits[zone] = ...</code>.</li>
+    <li><strong>Номер карты выдаёт <code>register</code>:</strong> клиентов трое, а новый номер — 505, потому что самый большой занятый номер 504.</li>
+    <li><strong>Значение по умолчанию.</strong> Если пользователь нажал Enter, меню вызывает <code>add_visit(number, zone)</code>, и <code>count</code> берёт значение 1. Число «1» записано в программе один раз — в заголовке функции.</li>
+    <li><strong>Функции не печатают и не спрашивают.</strong> Они получают данные параметрами и возвращают ответ: номер, <code>None</code>, <code>True</code> или <code>False</code>. Спрашивает и печатает только меню.</li>
+    <li><strong>Основная программа — одна строка <code>main()</code>.</strong> Глобальными остались только два словаря.</li>
+  </ul>
+  <p>Строки ввода зон разбирает знакомый приём: <code>split(",")</code> режет строку по запятым, а <code>strip()</code> убирает пробел, который остаётся перед словом «сауна».</p>
+  <div class="note kr"><span class="tag">На КР</span>
+    <p>Так устроено задание лектора со слайда 63: зачисление с номером от системы, оценка, программа обучения — и только два глобальных словаря. В лабе ты сделаешь так учёт студентов. А на следующей лекции уберём и эти два словаря: данные будут создаваться в <code>main()</code> и передаваться в функции параметрами (слайд 68).</p>
+  </div>
+
+  <div class="lab" id="w-bugs">
+    <div class="lab-head"><b>Тренажёр 5</b><h3>Охота на баги</h3></div>
+    <div class="lab-body">
+      <p>В каждой программе одна ошибка. Щёлкни по строке, которую нужно исправить.</p>
+      <div class="chipset" id="bug-tabs" role="tablist" aria-label="Программы с ошибками"></div>
+      <div id="bug-cases" style="margin-top:.9rem">
+        <div class="bug-case" data-answer="8">
+          <p class="bug-q">Функция с пары лектора. Для кортежа <code>(1, "2", 3)</code> она должна вернуть False: второй элемент — строка.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-k">def</span> <span class="t-f">parameter_ok</span>(<span class="t-v">x</span>):</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>    <span class="t-c">if</span> <span class="t-t">type</span>(<span class="t-v">x</span>) != <span class="t-t">tuple</span>:</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>        <span class="t-c">return</span> <span class="t-k">False</span></code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>    <span class="t-c">if</span> <span class="t-f">len</span>(<span class="t-v">x</span>) != <span class="t-n">3</span>:</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>        <span class="t-c">return</span> <span class="t-k">False</span></code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code>    (<span class="t-v">x1</span>, <span class="t-v">x2</span>, <span class="t-v">x3</span>) = <span class="t-v">x</span></code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>    <span class="t-c">if</span> <span class="t-k">not</span> ((<span class="t-t">type</span>(<span class="t-v">x1</span>) == <span class="t-t">int</span> <span class="t-k">or</span> <span class="t-t">type</span>(<span class="t-v">x1</span>) == <span class="t-t">float</span>)</code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code>            <span class="t-k">and</span> (<span class="t-t">type</span>(<span class="t-v">x2</span>) == <span class="t-t">int</span> <span class="t-k">or</span> <span class="t-t">type</span>(<span class="t-v">x2</span> == <span class="t-t">float</span>))</code></button><button type="button" class="bug-line" data-n="9"><span class="bug-n">9</span><code>            <span class="t-k">and</span> (<span class="t-t">type</span>(<span class="t-v">x3</span>) == <span class="t-t">int</span> <span class="t-k">or</span> <span class="t-t">type</span>(<span class="t-v">x3</span>) == <span class="t-t">float</span>)):</code></button><button type="button" class="bug-line" data-n="10"><span class="bug-n">10</span><code>        <span class="t-c">return</span> <span class="t-k">False</span></code></button><button type="button" class="bug-line" data-n="11"><span class="bug-n">11</span><code>    <span class="t-c">return</span> <span class="t-k">True</span></code></button><button type="button" class="bug-line" data-n="12"><span class="bug-n">12</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="13"><span class="bug-n">13</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="14"><span class="bug-n">14</span><code><span class="t-f">print</span>(<span class="t-f">parameter_ok</span>((<span class="t-n">1</span>, <span class="t-s">"2"</span>, <span class="t-n">3</span>)))</code></button></div><pre class="bug-msg scroll plain" hidden>Что на экране:
+True</pre>
+          <p class="say bug-why" hidden>Верно. Эта опечатка была в коде лектора на паре: скобка закрыта не там. <code>type(x2 == float)</code> — это тип результата сравнения, то есть <code>bool</code>. Любой тип для <code>or</code> считается истиной, поэтому второй элемент не проверяется вовсе. Нужно <code>type(x2) == float</code>.</p>
+        </div>
+        <div class="bug-case" data-answer="5" hidden>
+          <p class="bug-q">Программа считает посетителей: каждый вызов <code>visit()</code> должен прибавлять единицу.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-v">visitors</span> = <span class="t-n">0</span></code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code><span class="t-k">def</span> <span class="t-f">visit</span>():</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>    <span class="t-v">visitors</span> += <span class="t-n">1</span></code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code>    <span class="t-c">return</span> <span class="t-v">visitors</span></code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="9"><span class="bug-n">9</span><code><span class="t-f">print</span>(<span class="t-f">visit</span>())</code></button></div><pre class="bug-msg scroll" hidden>Traceback (most recent call last):
+  File "visits.py", line 9, in &lt;module&gt;
+    print(visit())
+  File "visits.py", line 5, in visit
+    visitors += 1
+UnboundLocalError: cannot access local variable 'visitors' where it is not associated with a value</pre>
+          <p class="say bug-why" hidden>Верно. Python показывает две строки: вызов в строке 9 и строку 5 внутри функции, где программа остановилась. Из-за присваивания <code>visitors += 1</code> имя <code>visitors</code> в функции локальное, а значения у него нет. Лучше всего передать число параметром и вернуть результат: <code>def visit(visitors): return visitors + 1</code>, а в программе <code>visitors = visit(visitors)</code>.</p>
+        </div>
+        <div class="bug-case" data-answer="1" hidden>
+          <p class="bug-q">Функция должна выдавать билет на место 1, если место не указано.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-k">def</span> <span class="t-f">ticket</span>(<span class="t-v">name</span>, <span class="t-v">seat</span>=<span class="t-n">1</span>, <span class="t-v">price</span>):</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>    <span class="t-c">return</span> <span class="t-k">f</span><span class="t-s">"</span><span class="t-k">{</span><span class="t-v">name</span><span class="t-k">}</span><span class="t-s">: место </span><span class="t-k">{</span><span class="t-v">seat</span><span class="t-k">}</span><span class="t-s">, цена </span><span class="t-k">{</span><span class="t-v">price</span><span class="t-k">}</span><span class="t-s"> евро"</span></code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code><span class="t-f">print</span>(<span class="t-f">ticket</span>(<span class="t-s">"Анна"</span>, <span class="t-v">price</span>=<span class="t-n">30</span>))</code></button></div><pre class="bug-msg scroll" hidden>  File "ticket.py", line 1
+    def ticket(name, seat=1, price):
+                             ^^^^^
+SyntaxError: non-default argument follows default argument</pre>
+          <p class="say bug-why" hidden>Верно. Параметр со значением по умолчанию стоит перед обязательным <code>price</code>. Python не запускает такую программу. Нужно переставить: <code>def ticket(name, price, seat=1):</code>.</p>
+        </div>
+        <div class="bug-case" data-answer="1" hidden>
+          <p class="bug-q">Анне поставили оценку. У Бориса оценок быть не должно, а программа показывает оценку Анны.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-k">def</span> <span class="t-f">new_student</span>(<span class="t-v">name</span>, <span class="t-v">grades</span>={}):</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>    <span class="t-c">return</span> {<span class="t-s">"name"</span>: <span class="t-v">name</span>, <span class="t-s">"grades"</span>: <span class="t-v">grades</span>}</code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code><span class="t-v">anna</span> = <span class="t-f">new_student</span>(<span class="t-s">"Анна"</span>)</code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code><span class="t-v">boris</span> = <span class="t-f">new_student</span>(<span class="t-s">"Борис"</span>)</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code><span class="t-v">anna</span>[<span class="t-s">"grades"</span>][<span class="t-s">"Математика"</span>] = <span class="t-n">1.7</span></code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code><span class="t-f">print</span>(<span class="t-v">boris</span>[<span class="t-s">"grades"</span>])</code></button></div><pre class="bug-msg scroll plain" hidden>Что на экране:
+{'Математика': 1.7}</pre>
+          <p class="say bug-why" hidden>Верно. Словарь по умолчанию создан один раз, при чтении строки <code>def</code>. Анна и Борис получили один и тот же словарь оценок. Нужно <code>grades=None</code>, а в теле: если <code>grades is None</code>, создать новый пустой словарь.</p>
+        </div>
+        <div class="bug-case" data-answer="8" hidden>
+          <p class="bug-q">Поездка на 10 км днём с двумя животными должна стоить 27 евро: 23 за дорогу и по 2 за каждое животное.</p>
+<div class="bug-code scroll"><button type="button" class="bug-line" data-n="1"><span class="bug-n">1</span><code><span class="t-k">def</span> <span class="t-f">taxi</span>(<span class="t-v">km</span>, <span class="t-v">night</span>=<span class="t-k">False</span>, <span class="t-v">pets</span>=<span class="t-n">0</span>):</code></button><button type="button" class="bug-line" data-n="2"><span class="bug-n">2</span><code>    <span class="t-v">total</span> = <span class="t-n">3</span> + <span class="t-v">km</span> * <span class="t-n">2</span></code></button><button type="button" class="bug-line" data-n="3"><span class="bug-n">3</span><code>    <span class="t-c">if</span> <span class="t-v">night</span>:</code></button><button type="button" class="bug-line" data-n="4"><span class="bug-n">4</span><code>        <span class="t-v">total</span> += <span class="t-n">5</span></code></button><button type="button" class="bug-line" data-n="5"><span class="bug-n">5</span><code>    <span class="t-c">return</span> <span class="t-v">total</span> + <span class="t-v">pets</span> * <span class="t-n">2</span></code></button><button type="button" class="bug-line" data-n="6"><span class="bug-n">6</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="7"><span class="bug-n">7</span><code>&nbsp;</code></button><button type="button" class="bug-line" data-n="8"><span class="bug-n">8</span><code><span class="t-f">print</span>(<span class="t-f">taxi</span>(<span class="t-n">10</span>, <span class="t-n">2</span>))</code></button></div><pre class="bug-msg scroll plain" hidden>Что на экране:
+28</pre>
+          <p class="say bug-why" hidden>Верно. Аргумент без имени попадает в параметр по месту: двойка оказалась в <code>night</code>, а не в <code>pets</code>. Число 2 в условии считается истиной — получилась ночная поездка без животных. Нужно <code>taxi(10, pets=2)</code>.</p>
+        </div>
+      </div>
+      <p class="say" id="bug-say" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="recap"><h3>Итог раздела</h3><ul>
+    <li>Сверху — словари с данными, ниже — функции с сигнатурами, внизу — <code>main()</code>.</li>
+    <li>Функции меняют словари без <code>global</code> и возвращают ответ, меню спрашивает и печатает.</li>
+    <li>Значение по умолчанию записано один раз — в заголовке функции.</li>
+  </ul></div>
+</section>
+
+<!-- ============ ИТОГИ ============ -->
+<section class="sec" id="summary" data-toc="Итоги лекции">
+  <header class="sec-head"><span class="sec-num">Σ</span><div><h2>Итоги лекции</h2><p>Пять фактов и пять терминов</p></div></header>
+  <div class="sum-grid">
+    <div class="tile c"><h3>5 главных фактов</h3>
+      <ol>
+        <li>Аргумент можно передать по имени: <code>f(z=3, x=1, y=2)</code>. Сначала позиционные аргументы, потом именованные.</li>
+        <li>Значение по умолчанию пишут в заголовке: <code>def f(x, y=0):</code>. Такие параметры стоят после обычных.</li>
+        <li>Переменная, созданная в функции, локальная: снаружи её не видно, после вызова она исчезает.</li>
+        <li>Присваивание в функции создаёт локальную переменную. <code>global</code> меняет глобальную, но лучше без него: данные — через параметры, результат — через <code>return</code>.</li>
+        <li>Содержимое глобального словаря функция меняет без <code>global</code>: <code>d[k] = v</code>.</li>
+      </ol>
+    </div>
+    <div class="tile b"><h3>5 ключевых терминов</h3>
+      <dl>
+        <dt>Позиционный аргумент</dt><dd>Попадает в параметр по своему месту.</dd>
+        <dt>Именованный аргумент</dt><dd><code>имя=значение</code>: попадает в параметр с этим именем.</dd>
+        <dt>Значение по умолчанию</dt><dd>Значение параметра, если аргумент не передан.</dd>
+        <dt>Локальная переменная</dt><dd>Создана в функции и живёт только во время вызова.</dd>
+        <dt>Глобальная переменная</dt><dd>Создана вне функций и видна во всём файле.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="tbl-wrap scroll" tabindex="0"><table>
+    <thead><tr><th>Хочу</th><th>Пишу</th></tr></thead>
+    <tbody>
+      <tr><td>Передать аргумент по имени</td><td><code class="py"><span class="t-f">ticket</span>(<span class="t-s">"Анна"</span>, <span class="t-v">price</span>=<span class="t-n">30</span>, <span class="t-v">seat</span>=<span class="t-n">12</span>)</code></td></tr>
+      <tr><td>Задать значение по умолчанию</td><td><code class="py"><span class="t-k">def</span> <span class="t-f">greet</span>(<span class="t-v">name</span>, <span class="t-v">greeting</span>=<span class="t-s">"Привет"</span>):</code></td></tr>
+      <tr><td>Пропустить параметр в середине</td><td><code class="py"><span class="t-f">delivery</span>(<span class="t-n">4</span>, <span class="t-v">express</span>=<span class="t-k">True</span>)</code></td></tr>
+      <tr><td>Новый список при каждом вызове</td><td><code class="py"><span class="t-k">def</span> <span class="t-f">add_mark</span>(<span class="t-v">mark</span>, <span class="t-v">marks</span>=<span class="t-k">None</span>):</code></td></tr>
+      <tr><td>Прочитать глобальную переменную</td><td>просто имя: <code class="py"><span class="t-c">return</span> <span class="t-v">price</span> * <span class="t-v">rate</span></code></td></tr>
+      <tr><td>Изменить глобальную переменную (лучше не надо)</td><td><code class="py"><span class="t-k">global</span> <span class="t-v">score</span></code></td></tr>
+      <tr><td>Обойтись без global</td><td><code class="py"><span class="t-v">score</span> = <span class="t-f">win</span>(<span class="t-v">score</span>, <span class="t-n">10</span>)</code></td></tr>
+      <tr><td>Изменить глобальный словарь</td><td><code class="py"><span class="t-v">stock</span>[<span class="t-v">item</span>] = <span class="t-v">stock</span>[<span class="t-v">item</span>] - <span class="t-v">amount</span></code></td></tr>
+      <tr><td>Выдать новый номер</td><td>самый большой номер <code class="py">+ <span class="t-n">1</span></code></td></tr>
+      <tr><td>Проверить тип</td><td><code class="py"><span class="t-t">type</span>(<span class="t-v">x</span>) == <span class="t-t">tuple</span></code></td></tr>
+      <tr><td>Убрать переменные меню из глобальных</td><td><code class="py"><span class="t-k">def</span> <span class="t-f">main</span>():</code> и в конце <code class="py"><span class="t-f">main</span>()</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ ПРОВЕРЬ СЕБЯ ============ -->
+<section class="sec" id="quiz" data-toc="Проверь себя">
+  <header class="sec-head"><span class="sec-num">?</span><div><h2>Проверь себя</h2><p>Восемь вопросов</p></div></header>
+  <p>Сначала ответь сам — вслух или на бумаге. Потом открой ответ и честно отметь результат.</p>
+  <div class="quiz">
+    <div class="quiz-bar"><span class="quiz-score" aria-live="polite"></span><button class="btn ghost quiz-toggle" type="button">Открыть все ответы</button></div>
+
+    <details class="q"><summary><span>На слайде лектора функция <code>bar()</code> выполняет <code>y = 5</code>, а глобальная <code>y</code> равна 3. Почему после вызова <code>bar()</code> глобальная <code>y</code> не изменилась?</span></summary>
+      <div class="a"><p>Присваивание внутри функции создаёт новую локальную переменную, даже если глобальная с таким именем уже есть. Функция поменяла свою <code>y</code>, после вызова та исчезла, а глобальная осталась 3. Чтобы изменить глобальную, нужен <code>global y</code>.</p></div></details>
+
+    <details class="q"><summary><span>Почему заголовок <code>def f(x=1, y):</code> — ошибка?</span></summary>
+      <div class="a"><p>Параметры со значением по умолчанию должны стоять после обычных. Иначе при вызове <code>f(5)</code> непонятно, кому отдать пятёрку. Python не запустит такую программу: <code>SyntaxError: non-default argument follows default argument</code>.</p></div></details>
+
+    <details class="q"><summary><span>Что выведет <code>print(foo(2), y)</code> в примере лектора и почему? А <code>print(y, foo(2))</code>, если до этого <code>y</code> была 7?</span></summary>
+      <div class="a"><p><code>print(foo(2), y)</code> выведет <code>6 3</code>. Аргументы вычисляются слева направо: <code>foo(2)</code> делает глобальную <code>y</code> равной 3 и возвращает 6, потом читается <code>y</code> — уже 3. А <code>print(y, foo(2))</code> выведет <code>7 6</code>: <code>y</code> прочитана до вызова.</p></div></details>
+
+    <details class="q"><summary><span>Функция определена как <code>def foo(x, y, z):</code>. Допустимы ли вызовы <code>foo(1, z=3, y=2)</code> и <code>foo(x=1, 2, 3)</code>?</span></summary>
+      <div class="a"><p>Первый допустим: 1 по месту попадает в <code>x</code>, остальные — по именам. Второй нет: позиционные аргументы стоят после именованного. Это <code>SyntaxError</code>, программа даже не запустится.</p></div></details>
+
+    <details class="q"><summary><span>Как вызвать <code>delivery(weight, distance=5, express=False)</code> для веса 4 с экспресс-доставкой и обычным расстоянием? Что сделает вызов <code>delivery(4, True)</code>?</span></summary>
+      <div class="a"><p>Нужно <code>delivery(4, express=True)</code>. Вызов <code>delivery(4, True)</code> отдаст <code>True</code> параметру <code>distance</code>: аргументы без имени раздаются по месту. В расчётах <code>True</code> — это 1, доставка получится обычной на 1 км.</p></div></details>
+
+    <details class="q"><summary><span>Почему функция <code>sell</code> меняет глобальный словарь без <code>global</code>, а <code>clear_all</code> со строкой <code>stock = {}</code> — нет?</span></summary>
+      <div class="a"><p><code>stock[item] = ...</code> не присваивает имени <code>stock</code> новое значение: Python находит глобальный словарь и меняет значение внутри него. <code>stock = {}</code> — присваивание имени, оно создаёт в функции новую локальную переменную, а глобальный словарь не трогает.</p></div></details>
+
+    <details class="q"><summary><span>В программе учёта глобальными должны быть только два словаря. Зачем меню прячут в функцию <code>main()</code>?</span></summary>
+      <div class="a"><p>Переменные основной программы глобальные. Если меню написано в основной программе, его переменные <code>choice</code>, <code>name</code>, <code>number</code> тоже глобальные. В функции <code>main</code> они локальные, и глобальными остаются только словари.</p></div></details>
+
+    <details class="q"><summary><span>Функция должна вернуть <code>None</code>, если её аргумент — не кортеж из трёх чисел. В каком порядке идут проверки и почему?</span></summary>
+      <div class="a"><p>Сначала тип (<code>type(x) != tuple</code>), потом длина (<code>len(x) != 3</code>), потом тип каждого элемента. У числа нет длины, и <code>len(7)</code> остановил бы программу; кортеж из двух чисел нельзя распаковать в три переменные.</p></div></details>
+  </div>
+
+  <div class="foot">
+    <h2>Что дальше</h2>
+    <p>Лабораторная 7: одна задача в стиле контрольной — учёт студентов функциями, как в задании лектора со слайда 63. Следующая лекция — передача параметров: почему функция может изменить список, который ей передали, и как написать программу совсем без глобальных переменных.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+/* Общие механики лекции: тема, прогресс чтения, оглавление, копирование кода, «Проверь себя». */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+
+  /* --- три темы: светлая, тёмная, системная --- */
+  var KEY = 'py-course-theme';
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var choice = 'system';
+  try { choice = localStorage.getItem(KEY) || 'system'; } catch (e) { /* хранилище недоступно */ }
+  function applyTheme() {
+    var eff = choice === 'system' ? (mq && mq.matches ? 'dark' : 'light') : choice;
+    root.setAttribute('data-theme', eff);
+    $$('.themes button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === choice));
+    });
+  }
+  $$('.themes button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      choice = b.getAttribute('data-set');
+      try { localStorage.setItem(KEY, choice); } catch (e) { /* не страшно */ }
+      applyTheme();
+    });
+  });
+  if (mq) {
+    var onMq = function () { if (choice === 'system') applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+  }
+  applyTheme();
+
+  /* --- прогресс чтения и подсветка раздела в оглавлении --- */
+  var bar = $('.progress i');
+  var toc = $('#toc');
+  var links = $$('#toc a');
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var max = root.scrollHeight - window.innerHeight;
+    var y = window.pageYOffset || root.scrollTop || 0;
+    if (bar) bar.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
+    var cur = -1;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i] && secs[i].getBoundingClientRect().top <= 140) cur = i;
+    }
+    if (max > 0 && y >= max - 2) cur = secs.length - 1;
+    links.forEach(function (a, i) {
+      a.classList.toggle('active', i === cur);
+      a.classList.toggle('done', i < cur);
+      if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    if (cur >= 0 && toc && toc.scrollHeight > toc.clientHeight && !toc.classList.contains('open')) {
+      var a = links[cur];
+      var top = a.offsetTop - toc.clientHeight / 2 + a.offsetHeight / 2;
+      toc.scrollTop = Math.max(0, top);
+    }
+  }
+  function requestTick() { if (!ticking) { ticking = true; (window.requestAnimationFrame || setTimeout)(onScroll); } }
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', requestTick);
+  onScroll();
+
+  /* --- оглавление на телефоне --- */
+  var tocBtn = $('.toc-btn');
+  function closeToc() { if (toc) toc.classList.remove('open'); if (tocBtn) tocBtn.setAttribute('aria-expanded', 'false'); }
+  if (tocBtn && toc) {
+    tocBtn.addEventListener('click', function () {
+      var open = toc.classList.toggle('open');
+      tocBtn.setAttribute('aria-expanded', String(open));
+    });
+    links.forEach(function (a) { a.addEventListener('click', closeToc); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeToc(); });
+    document.addEventListener('click', function (e) {
+      if (toc.classList.contains('open') && !toc.contains(e.target) && !tocBtn.contains(e.target)) closeToc();
+    });
+  }
+
+  /* --- кнопка «Копировать» на каждом блоке кода --- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy'));
+    });
+  }
+  $$('.code .copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = $('pre code', btn.closest('.code'));
+      var text = $$('.l', code).map(function (l) { return l.textContent; }).join('\n');
+      copyText(text).then(function () { flash(btn, 'Скопировано', 'ok'); }, function () { flash(btn, 'Не вышло', ''); });
+    });
+  });
+  function flash(btn, label, cls) {
+    var old = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', old);
+    btn.textContent = label;
+    if (cls) btn.classList.add(cls);
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = old; btn.classList.remove('ok'); }, 1600);
+  }
+
+  /* --- «Проверь себя»: раскрытие ответов и самооценка --- */
+  var quiz = $('.quiz');
+  if (quiz) {
+    var qs = $$('.q', quiz);
+    var score = $('.quiz-score');
+    var toggleAll = $('.quiz-toggle');
+    function updateScore() {
+      var yes = qs.filter(function (q) { return q.getAttribute('data-mark') === 'yes'; }).length;
+      var marked = qs.filter(function (q) { return q.hasAttribute('data-mark'); }).length;
+      if (score) score.textContent = marked ? 'Знал ответ: ' + yes + ' из ' + qs.length : 'Вопросов: ' + qs.length + '. Сначала ответь сам, потом открой ответ.';
+    }
+    qs.forEach(function (q) {
+      var box = document.createElement('div');
+      box.className = 'mark';
+      [['yes', 'Я ответил верно'], ['no', 'Надо повторить']].forEach(function (pair) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn ghost'; b.textContent = pair[1];
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          q.setAttribute('data-mark', pair[0]);
+          $$('.btn', box).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          updateScore();
+        });
+        box.appendChild(b);
+      });
+      $('.a', q).appendChild(box);
+    });
+    if (toggleAll) {
+      toggleAll.addEventListener('click', function () {
+        var open = qs.some(function (q) { return !q.open; });
+        qs.forEach(function (q) { q.open = open; });
+        toggleAll.textContent = open ? 'Скрыть все ответы' : 'Открыть все ответы';
+      });
+    }
+    updateScore();
+  }
+})();
+
+/* Общие помощники тренажёров: значения «как в Python» и «Охота на баги». */
+(function () {
+  'use strict';
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* --- как Python показывает значения --- */
+  function pyRepr(s) {
+    var body = s.replace(/\\/g, '\\\\');
+    if (s.indexOf("'") >= 0 && s.indexOf('"') < 0) return '"' + body + '"';
+    return "'" + body.replace(/'/g, "\\'") + "'";
+  }
+  function pyFloat(x) {
+    if (isNaN(x)) return 'nan';
+    if (!isFinite(x)) return x < 0 ? '-inf' : 'inf';
+    if (Object.is(x, -0)) return '-0.0';
+    var a = Math.abs(x);
+    if (a !== 0 && (a >= 1e16 || a < 1e-4)) {
+      return x.toExponential().replace(/e([+-])(\d)$/, 'e$10$2');
+    }
+    return Number.isInteger(x) ? x.toFixed(0) + '.0' : String(x);
+  }
+  function pyFixed(x, d) {               /* как f"{x:.df}": округление «к чётному» при точной половине */
+    var neg = x < 0 || Object.is(x, -0);
+    var s = Math.abs(x).toFixed(Math.min(100, d + 30));
+    var dot = s.indexOf('.');
+    var keep = s.slice(0, dot) + s.slice(dot + 1, dot + 1 + d);
+    var tail = s.slice(dot + 1 + d);
+    var n = BigInt(keep);
+    var c = tail.charAt(0);
+    if (c > '5' || (c === '5' && (/[1-9]/.test(tail.slice(1)) || n % 2n === 1n))) n += 1n;
+    var t = n.toString();
+    while (t.length <= d) t = '0' + t;
+    return (neg ? '-' : '') + (d ? t.slice(0, t.length - d) + '.' + t.slice(t.length - d) : t);
+  }
+  function pyPad(n, width) {             /* как f"{n:0Wd}" */
+    var neg = n < 0n;
+    var digits = (neg ? -n : n).toString();
+    while (digits.length + (neg ? 1 : 0) < width) digits = '0' + digits;
+    return (neg ? '-' : '') + digits;
+  }
+  var RE_INT = /^[+-]?\d+(?:_\d+)*$/;
+  var RE_FLOAT = /^[+-]?(?:\d+(?:_\d+)*\.?(?:\d+(?:_\d+)*)?|\.\d+(?:_\d+)*)(?:[eE][+-]?\d+(?:_\d+)*)?$/;
+  var RE_SPECIAL = /^[+-]?(?:inf|infinity|nan)$/i;
+  function parseInt_(text) {
+    var t = text.trim();
+    return RE_INT.test(t) ? BigInt(t.replace(/_/g, '')) : null;
+  }
+  function parseFloat_(text) {
+    var t = text.trim();
+    if (RE_FLOAT.test(t)) return parseFloat(t.replace(/_/g, ''));
+    if (RE_SPECIAL.test(t)) { var low = t.toLowerCase(); return low.indexOf('nan') >= 0 ? NaN : (low.charAt(0) === '-' ? -Infinity : Infinity); }
+    return null;
+  }
+  window.PyKit = { $: $, $$: $$, el: el, pyRepr: pyRepr, pyFloat: pyFloat, pyFixed: pyFixed, pyPad: pyPad,
+    parseInt_: parseInt_, parseFloat_: parseFloat_, RE_INT: RE_INT, RE_FLOAT: RE_FLOAT };
+
+  /* --- «Охота на баги»: работает в любой лекции, где есть #bug-tabs и .bug-case --- */
+  (function () {
+    var tabs = $('#bug-tabs'); if (!tabs) return;
+    var cases = $$('.bug-case'), say = $('#bug-say'), solved = cases.map(function () { return false; });
+    function show(k) {
+      cases.forEach(function (c, j) { c.hidden = j !== k; });
+      $$('button', tabs).forEach(function (b, j) { b.setAttribute('aria-selected', String(j === k)); });
+      status();
+    }
+    function status() {
+      var n = solved.filter(Boolean).length;
+      say.textContent = n === cases.length ? 'Все баги пойманы. Так же ищи ошибки в своих программах: тип ошибки, номер строки, строка выше.'
+        : 'Поймано багов: ' + n + ' из ' + cases.length + '.';
+      $$('button', tabs).forEach(function (b, j) { b.textContent = 'Баг ' + (j + 1) + (solved[j] ? ' ✓' : ''); });
+    }
+    cases.forEach(function (c, k) {
+      var tab = el('button', '', 'Баг ' + (k + 1));
+      tab.type = 'button'; tab.setAttribute('role', 'tab');
+      tab.addEventListener('click', function () { show(k); });
+      tabs.appendChild(tab);
+      var answer = c.getAttribute('data-answer'), near = c.getAttribute('data-near');
+      var msg = $('.bug-msg', c), why = $('.bug-why', c);
+      var hint = el('p', 'say'); hint.hidden = true; hint.setAttribute('aria-live', 'polite');
+      c.appendChild(hint);
+      $$('.bug-line', c).forEach(function (line) {
+        line.addEventListener('click', function () {
+          var n = line.getAttribute('data-n');
+          $$('.bug-line', c).forEach(function (l) { l.classList.remove('miss'); });
+          if (n === answer) {
+            line.classList.add('hit'); msg.hidden = false; why.hidden = false; hint.hidden = true;
+            solved[k] = true; status();
+          } else if (!solved[k]) {
+            line.classList.add('miss'); hint.hidden = false;
+            hint.textContent = n === near
+              ? 'Почти. Именно на этой строке Python остановится. Но чинить нужно не её: причина появилась раньше. Откуда взялось значение?'
+              : 'Нет, эта строка в порядке. Прочитай программу сверху вниз, как это делает Python.';
+          }
+        });
+      });
+    });
+    show(0);
+  })();
+})();
+
+/* Длинный код внутри текста может переноситься, короткий — нет (иначе на телефоне он вылезает за край). */
+(function () {
+  'use strict';
+  var list = document.querySelectorAll('main p code, main li code, main summary code, main dd code, .note code');
+  Array.prototype.forEach.call(list, function (c) {
+    if (c.closest('pre, .steplist, .bug-line, .expr, .lab table') === null && c.textContent.length > 22) c.classList.add('wrap');
+  });
+})();
+
+</script>
+<script>
+/* ===== Тренажёры лекции 7 ===== */
+(function () {
+  'use strict';
+  var K = window.PyKit, $ = K.$, $$ = K.$$, el = K.el;
+
+  /* Чистая логика тренажёров. Её сверяет с настоящим Python файл test_js_helpers.py. */
+  var Fn = {
+    PARAMS: ['a', 'b', 'c'],
+    HEADS: [{}, { c: 9 }, { b: 5, c: 9 }],
+    /* вызов f(...) по заголовку head; tokens: [{k: null, v: 1} — позиционный, {k: 'a', v: 7} — именованный] */
+    call: function (head, tokens) {
+      var defs = Fn.HEADS[head], P = Fn.PARAMS, bind = {}, src = {}, kw = false, npos, i, t;
+      for (i = 0; i < tokens.length; i++) {
+        if (tokens[i].k === null && kw) return { kind: 'syntax', error: 'SyntaxError: positional argument follows keyword argument' };
+        if (tokens[i].k !== null) kw = true;
+      }
+      var kws = tokens.filter(function (x) { return x.k !== null; });
+      npos = tokens.length - kws.length;
+      for (i = 0; i < kws.length; i++) {          /* как Python: первое имя, у которого дальше есть повтор */
+        for (var j = i + 1; j < kws.length; j++) {
+          if (kws[j].k === kws[i].k) return { kind: 'repeat', error: 'SyntaxError: keyword argument repeated: ' + kws[i].k };
+        }
+      }
+      for (i = 0; i < Math.min(npos, 3); i++) { bind[P[i]] = tokens[i].v; src[P[i]] = 'по месту'; }
+      for (i = npos; i < tokens.length; i++) {
+        t = tokens[i];
+        if (P.indexOf(t.k) < 0) return { kind: 'unexpected', name: t.k, error: "TypeError: f() got an unexpected keyword argument '" + t.k + "'" };
+        if (t.k in bind) return { kind: 'multiple', name: t.k, error: "TypeError: f() got multiple values for argument '" + t.k + "'" };
+        bind[t.k] = t.v; src[t.k] = 'по имени';
+      }
+      if (npos > 3) {
+        var need = 3 - Object.keys(defs).length;
+        return { kind: 'many', error: 'TypeError: f() takes ' + (need === 3 ? '3' : 'from ' + need + ' to 3') +
+                 ' positional arguments but ' + npos + ' were given' };
+      }
+      var miss = [];
+      P.forEach(function (p) {
+        if (p in bind) return;
+        if (p in defs) { bind[p] = defs[p]; src[p] = 'по умолчанию'; } else miss.push(p);
+      });
+      if (miss.length) {
+        var q = miss.map(function (p) { return "'" + p + "'"; }), n = q.length;
+        var list = n === 1 ? q[0] : (n === 2 ? q[0] + ' and ' + q[1] : q.slice(0, -1).join(', ') + ', and ' + q[n - 1]);
+        return { kind: 'missing', miss: miss, bind: bind, src: src,
+                 error: 'TypeError: f() missing ' + n + ' required positional argument' + (n > 1 ? 's' : '') + ': ' + list };
+      }
+      return { kind: 'ok', bind: bind, src: src, out: P.map(function (p) { return String(bind[p]); }).join(' ') };
+    },
+    /* parameter_ok: kind — тип аргумента, items — типы элементов кортежа */
+    check: function (kind, items) {
+      if (kind !== 'tuple') return { stop: 1, result: 'False' };
+      if (items.length !== 3) return { stop: 2, result: 'False' };
+      for (var i = 0; i < items.length; i++) {
+        if (items[i] !== 'int' && items[i] !== 'float') return { stop: 3, index: i, result: 'False' };
+      }
+      return { stop: 0, result: 'True' };
+    }
+  };
+  window.__fn7 = Fn;
+
+  /* Пошаговые трассы программ тренажёров 2 и 3: строка, глобальные, функция и её переменные, экран, пояснение */
+  /*TRACES*/
+  var Traces = {
+    scope: [
+      [
+        { n: 0, g: {}, say: 'Программа ещё не запущена. Нажми «Шаг».' },
+        { n: 1, g: { y: '3' }, say: 'Создана глобальная переменная y = 3: она создана вне функций.' },
+        { n: 2, g: { y: '3' }, say: 'Python запомнил функцию foo. Её тело пока не выполняется.' },
+        { n: 4, g: { y: '3' }, say: 'Вызов foo(y). Аргумент — значение глобальной y, то есть 3.' },
+        { n: 2, g: { y: '3' }, f: 'foo', l: { y: '3' }, say: 'Параметр y получил 3. Это локальная переменная функции: у неё то же имя, что у глобальной, но это другая переменная.' },
+        { n: 3, g: { y: '3' }, f: 'foo', l: { y: '5' }, say: 'y = 5 меняет локальную y. При конфликте имён внутри функции побеждает локальная переменная.' },
+        { n: 4, g: { y: '3' }, say: 'Функция закончилась. Её локальная y исчезла вместе с пятёркой.' },
+        { n: 5, g: { y: '3' }, out: '3', say: 'print(y) в основной программе видит глобальную y. На экране 3.' }
+      ],
+      [
+        { n: 0, g: {}, say: 'Программа ещё не запущена. Нажми «Шаг».' },
+        { n: 1, g: { y: '3' }, say: 'Создана глобальная переменная y = 3.' },
+        { n: 2, g: { y: '3' }, say: 'Python запомнил функцию bar. Параметров у неё нет.' },
+        { n: 4, g: { y: '3' }, say: 'Вызов bar().' },
+        { n: 3, g: { y: '3' }, f: 'bar', l: { y: '5' }, say: 'В теле есть присваивание y = 5. Присваивание внутри функции создаёт новую локальную переменную, даже если глобальная с таким именем уже есть.' },
+        { n: 4, g: { y: '3' }, say: 'Функция закончилась, её локальная y исчезла. Глобальную y никто не трогал.' },
+        { n: 5, g: { y: '3' }, out: '3', say: 'На экране 3.' }
+      ],
+      [
+        { n: 0, g: {}, say: 'Программа ещё не запущена. Нажми «Шаг».' },
+        { n: 1, g: { y: '3' }, say: 'Создана глобальная переменная y = 3.' },
+        { n: 2, g: { y: '3' }, say: 'Python запомнил функцию baz.' },
+        { n: 6, g: { y: '3' }, say: 'Вызов baz().' },
+        { n: 3, g: { y: '3' }, f: 'baz', l: { x: '7' }, say: 'x = 7 — обычная локальная переменная.' },
+        { n: 4, g: { y: '3' }, f: 'baz', l: { x: '7' }, say: 'global y: «в этой функции y — это глобальная переменная». Своей y у функции не будет.' },
+        { n: 5, g: { y: '5' }, f: 'baz', l: { x: '7' }, say: 'y = 5 меняет глобальную переменную. Посмотри на рамку глобальных переменных.' },
+        { n: 6, g: { y: '5' }, say: 'Функция закончилась. Локальная x исчезла, а глобальная y так и осталась 5.' },
+        { n: 7, g: { y: '5' }, out: '5', say: 'На экране 5.' }
+      ],
+      [
+        { n: 0, g: {}, say: 'Программа ещё не запущена. Нажми «Шаг».' },
+        { n: 1, g: { count: '0' }, say: 'Создана глобальная переменная count = 0.' },
+        { n: 2, g: { count: '0' }, say: 'Python запомнил функцию visit. И заметил: в её теле есть присваивание count += 1. Значит, count в этой функции локальная — во всём теле.' },
+        { n: 5, g: { count: '0' }, say: 'Вызов visit().' },
+        { n: 3, g: { count: '0' }, f: 'visit', l: { count: null }, say: 'count += 1 — это count = count + 1. Справа нужна локальная count, а значения у неё ещё нет. Глобальную count функция не берёт: имя уже локальное.' },
+        { n: 3, g: { count: '0' }, f: 'visit', l: { count: null }, err: "UnboundLocalError: cannot access local variable 'count' where it is not associated with a value", say: 'Программа остановилась. Исправить можно так: передать число параметром и вернуть результат через return.' }
+      ],
+      [
+        { n: 0, g: {}, say: 'Программа ещё не запущена. Пусть пользователь введёт 7.' },
+        { n: 1, g: { y: '7' }, out: 'Значение: 7', say: 'Пользователь ввёл 7. Глобальная y = 7.' },
+        { n: 2, g: { y: '7' }, out: 'Значение: 7', say: 'Python запомнил функцию foo.' },
+        { n: 6, g: { y: '7' }, out: 'Значение: 7', say: 'И функцию goo.' },
+        { n: 10, g: { y: '7' }, out: 'Значение: 7', say: 'print(y, foo(2)). Аргументы вычисляются слева направо. Первый — y, сейчас это 7. Значение 7 уже приготовлено для печати.' },
+        { n: 4, g: { y: '3' }, f: 'foo', l: { a: '2' }, out: 'Значение: 7', say: 'Второй аргумент — вызов foo(2): a = 2. global y и y = 3: глобальная y стала 3. Но первый аргумент print уже вычислен — это 7.' },
+        { n: 5, g: { y: '3' }, f: 'foo', l: { a: '2' }, out: 'Значение: 7', say: 'return a * y = 2 * 3 = 6.' },
+        { n: 10, g: { y: '3' }, out: 'Значение: 7\n7 6', say: 'Аргументы готовы: 7 и 6. На экране 7 6.' },
+        { n: 11, g: { y: '3' }, out: 'Значение: 7\n7 6', say: 'print(foo(2), y). Теперь первым идёт вызов foo(2).' },
+        { n: 4, g: { y: '3' }, f: 'foo', l: { a: '2' }, out: 'Значение: 7\n7 6', say: 'Внутри foo глобальная y снова получает 3 — она и так была 3. Функция вернёт 6.' },
+        { n: 11, g: { y: '3' }, out: 'Значение: 7\n7 6\n6 3', say: 'Потом читается y — это 3. На экране 6 3.' },
+        { n: 12, g: { y: '3' }, out: 'Значение: 7\n7 6\n6 3', say: 'print(goo(2), y). Первым идёт вызов goo(2).' },
+        { n: 8, g: { y: '5' }, f: 'goo', l: { a: '2' }, out: 'Значение: 7\n7 6\n6 3', say: 'Внутри goo: global y и y = 5. Глобальная y стала 5, функция вернёт 2 * 5 = 10.' },
+        { n: 12, g: { y: '5' }, out: 'Значение: 7\n7 6\n6 3\n10 5', say: 'Потом читается y — уже 5. На экране 10 5.' }
+      ]
+    ],
+    dict: [
+      [
+        { n: 0, g: {}, say: 'Программа ещё не запущена. Нажми «Шаг».' },
+        { n: 1, g: { stock: "{'яблоки': 10}" }, say: 'Глобальный словарь stock.' },
+        { n: 2, g: { stock: "{'яблоки': 10}" }, say: 'Python запомнил функцию sell.' },
+        { n: 4, g: { stock: "{'яблоки': 10}" }, say: 'Вызов sell(3).' },
+        { n: 2, g: { stock: "{'яблоки': 10}" }, f: 'sell', l: { amount: '3' }, say: 'Параметр amount = 3.' },
+        { n: 3, g: { stock: "{'яблоки': 7}" }, f: 'sell', l: { amount: '3' }, say: 'Имени stock в функции ничего не присваивается: stock["яблоки"] = ... меняет значение внутри словаря. Своего stock у функции нет, поэтому это глобальный словарь. Он изменился.' },
+        { n: 4, g: { stock: "{'яблоки': 7}" }, say: 'Функция закончилась. Изменение осталось в глобальном словаре.' },
+        { n: 5, g: { stock: "{'яблоки': 7}" }, out: "{'яблоки': 7}", say: 'На экране словарь, где яблок уже 7.' }
+      ],
+      [
+        { n: 0, g: {}, say: 'Программа ещё не запущена. Нажми «Шаг».' },
+        { n: 1, g: { stock: "{'яблоки': 10}" }, say: 'Глобальный словарь stock.' },
+        { n: 2, g: { stock: "{'яблоки': 10}" }, say: 'Python запомнил функцию clear_all.' },
+        { n: 4, g: { stock: "{'яблоки': 10}" }, say: 'Вызов clear_all().' },
+        { n: 3, g: { stock: "{'яблоки': 10}" }, f: 'clear_all', l: { stock: '{}' }, say: 'stock = {} — присваивание имени. Оно создаёт новую локальную переменную stock с пустым словарём. Глобальный словарь не тронут.' },
+        { n: 4, g: { stock: "{'яблоки': 10}" }, say: 'Функция закончилась, её пустой словарь исчез.' },
+        { n: 5, g: { stock: "{'яблоки': 10}" }, out: "{'яблоки': 10}", say: 'На экране прежний словарь: яблок по-прежнему 10.' }
+      ],
+      [
+        { n: 0, g: {}, say: 'Программа ещё не запущена. Нажми «Шаг».' },
+        { n: 1, g: { cards: "{101: 'Анна', 104: 'Вера'}" }, say: 'Глобальный словарь: номер карты — имя клиента.' },
+        { n: 2, g: { cards: "{101: 'Анна', 104: 'Вера'}" }, say: 'Python запомнил функцию register.' },
+        { n: 6, g: { cards: "{101: 'Анна', 104: 'Вера'}" }, say: 'Вызов register("Глеб").' },
+        { n: 2, g: { cards: "{101: 'Анна', 104: 'Вера'}" }, f: 'register', l: { name: "'Глеб'" }, say: "Параметр name = 'Глеб'." },
+        { n: 3, g: { cards: "{101: 'Анна', 104: 'Вера'}" }, f: 'register', l: { name: "'Глеб'", number: '105' }, say: 'max(cards) перебирает ключи словаря и находит самый большой номер — 104. Новый номер 105.' },
+        { n: 4, g: { cards: "{101: 'Анна', 104: 'Вера', 105: 'Глеб'}" }, f: 'register', l: { name: "'Глеб'", number: '105' }, say: 'cards[number] = name — новая запись в глобальном словаре. Снова без global: меняется содержимое, а не имя.' },
+        { n: 5, g: { cards: "{101: 'Анна', 104: 'Вера', 105: 'Глеб'}" }, f: 'register', l: { name: "'Глеб'", number: '105' }, say: 'return number: номер 105 возвращается программе.' },
+        { n: 6, g: { cards: "{101: 'Анна', 104: 'Вера', 105: 'Глеб'}" }, out: '105', say: 'print выводит номер 105.' },
+        { n: 7, g: { cards: "{101: 'Анна', 104: 'Вера', 105: 'Глеб'}" }, out: "105\n{101: 'Анна', 104: 'Вера', 105: 'Глеб'}", say: 'В словаре три клиента. Функция изменила глобальный словарь без global.' }
+      ]
+    ]
+  };
+  /*END TRACES*/
+  window.__traces7 = Traces;
+
+  /* --- Тренажёр 1: собери вызов --- */
+  (function () {
+    var pool = $('#kw-pool'); if (!pool) return;
+    var cards = $('#kw-cards'), expr = $('#kw-expr'), say = $('#kw-say');
+    var HEAD_TEXT = ['def f(a, b, c):', 'def f(a, b, c=9):', 'def f(a, b=5, c=9):'];
+    var head = 0, tokens = [{ k: null, v: 1 }, { k: null, v: 2 }, { k: null, v: 3 }];
+    function text(t) { return t.k === null ? String(t.v) : t.k + '=' + t.v; }
+    function card(name, value, source, miss) {
+      var c = el('div', miss ? 'miss' : '');
+      c.appendChild(el('b', '', name)); c.appendChild(el('span', '', value));
+      if (source) c.appendChild(el('em', '', source));
+      return c;
+    }
+    function draw() {
+      var r = Fn.call(head, tokens), syntax = r.kind === 'syntax' || r.kind === 'repeat';
+      cards.textContent = '';
+      if (syntax) cards.appendChild(el('span', 'nm-empty', 'Программа не запустилась: параметры ничего не получили.'));
+      else {
+        Fn.PARAMS.forEach(function (p) {
+          if (r.bind && p in r.bind) cards.appendChild(card(p, String(r.bind[p]), r.src[p], false));
+          else if (r.kind === 'missing' && r.miss.indexOf(p) >= 0) cards.appendChild(card(p, 'нет значения', '', true));
+          else if (r.kind === 'ok' || r.kind === 'missing') cards.appendChild(card(p, '—', '', true));
+        });
+        if (r.kind !== 'ok' && r.kind !== 'missing') cards.appendChild(el('span', 'nm-empty', 'Вызов остановился с ошибкой, функция не выполнялась.'));
+      }
+      expr.textContent = '';
+      expr.appendChild(document.createTextNode(HEAD_TEXT[head] + '\n    print(a, b, c)\n\nf(' + tokens.map(text).join(', ') + ')\nрезультат:  '));
+      if (r.error) expr.appendChild(el('span', 'bad', r.error));
+      else expr.appendChild(el('span', 'res', r.out));
+      var SAY = {
+        syntax: 'Позиционный аргумент стоит после именованного. Python не знает, какому параметру его отдать, и даже не запускает программу.',
+        repeat: 'Одно имя встречается дважды. Такую строку Python тоже не запускает.',
+        unexpected: 'Параметра ' + r.name + ' у функции нет. Именованный аргумент может называть только параметр из заголовка.',
+        multiple: 'Параметр ' + r.name + ' получил значение дважды: по месту и по имени.',
+        many: 'Позиционных аргументов больше, чем параметров: лишнее значение положить некуда.',
+        missing: 'Параметр без значения по умолчанию не получил аргумента. Python называет такие параметры и останавливается.'
+      };
+      if (r.kind === 'ok') {
+        var defs = Fn.PARAMS.filter(function (p) { return r.src[p] === 'по умолчанию'; });
+        say.textContent = 'Позиционные аргументы раздаются по порядку, именованные — по именам.' +
+          (defs.length === 1 ? ' Параметр ' + defs[0] + ' остался без аргумента и взял значение по умолчанию.' : '') +
+          (defs.length === 2 ? ' Параметры ' + defs.join(' и ') + ' остались без аргументов и взяли значения по умолчанию.' : '');
+      } else say.textContent = SAY[r.kind];
+    }
+    $$('#kw-head button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        head = +b.getAttribute('data-h');
+        $$('#kw-head button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        draw();
+      });
+    });
+    $$('button', pool).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = b.getAttribute('data-m');
+        if (m === 'back') tokens.pop();
+        else if (m === 'clear') tokens = [];
+        else if (tokens.length < 6) tokens.push({ k: b.getAttribute('data-k'), v: +b.getAttribute('data-v') });
+        draw();
+      });
+    });
+    draw();
+  })();
+
+  /* --- Тренажёры 2 и 3: пошаговое выполнение --- */
+  function stepper(root, programs) {
+    if (!root) return;
+    var chips = $$('[data-role="progs"] button', root), lists = $$('ol[data-prog]', root);
+    var gBox = $('[data-role="g"]', root), lBox = $('[data-role="l"]', root), lFrame = $('[data-role="lf"]', root);
+    var lTitle = $('[data-role="lt"]', root), screen = $('[data-role="screen"]', root), say = $('[data-role="say"]', root);
+    var count = $('[data-role="count"]', root), prev = $('[data-role="prev"]', root), next = $('[data-role="next"]', root);
+    var prog = 0, pos = 0;
+    function vars(box, obj, before) {
+      var keys = Object.keys(obj || {});
+      box.textContent = '';
+      if (!keys.length) { box.appendChild(el('span', 'nm-empty', 'пока нет')); return; }
+      keys.forEach(function (k) {
+        var v = obj[k], changed = before !== null && (!before || before[k] !== v);
+        var c = el('div', 'lp-var' + (v === null ? ' miss' : (changed ? ' new' : '')));
+        c.appendChild(el('small', '', k));
+        c.appendChild(el('b', '', v === null ? 'нет значения' : v));
+        box.appendChild(c);
+      });
+    }
+    function draw() {
+      var steps = programs[prog], s = steps[pos], b = pos > 0 ? steps[pos - 1] : null;
+      lists.forEach(function (ol, k) { ol.hidden = k !== prog; });
+      $$('li', lists[prog]).forEach(function (li, k) {
+        var on = k + 1 === s.n;
+        li.className = on ? (s.err ? 'no' : 'run') : '';
+        $('.flag', li).textContent = on ? (s.err ? 'ошибка' : 'сейчас') : '';
+      });
+      vars(gBox, s.g, b ? b.g : null);
+      lFrame.className = s.f ? 'frame live' : 'frame';
+      lTitle.textContent = s.f ? 'Переменные функции ' + s.f : 'Переменные функции: функция не выполняется';
+      if (s.f) vars(lBox, s.l, b && b.f === s.f ? b.l : undefined);
+      else { lBox.textContent = ''; lBox.appendChild(el('span', 'nm-empty', 'нет')); }
+      screen.textContent = (s.out || '') + (s.err ? (s.out ? '\n' : '') + s.err : '');
+      say.textContent = s.say;
+      count.textContent = 'Шаг ' + pos + ' из ' + (steps.length - 1);
+      prev.disabled = pos === 0;
+      next.disabled = pos === steps.length - 1;
+    }
+    chips.forEach(function (c, k) {
+      c.addEventListener('click', function () {
+        prog = k; pos = 0;
+        chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+        draw();
+      });
+    });
+    next.addEventListener('click', function () { if (pos < programs[prog].length - 1) { pos++; draw(); } });
+    prev.addEventListener('click', function () { if (pos > 0) { pos--; draw(); } });
+    $('[data-role="reset"]', root).addEventListener('click', function () { pos = 0; draw(); });
+    draw();
+  }
+  stepper($('#w-scope'), Traces.scope);
+  stepper($('#w-dict'), Traces.dict);
+
+  /* --- Тренажёр 4: проверка аргумента --- */
+  (function () {
+    var box = $('#pc-vals'); if (!box) return;
+    var lines = $$('#pc-code li'), cells = $('#pc-cells'), expr = $('#pc-expr'), say = $('#pc-say');
+    function mark(k, cls, flag) { lines[k].className = cls; $('.flag', lines[k]).textContent = flag; }
+    function draw(b) {
+      var kind = b.getAttribute('data-kind'), raw = b.getAttribute('data-items');
+      var items = raw ? raw.split(' ') : [], r = Fn.check(kind, items), shown = b.textContent;
+      lines.forEach(function (li, k) { mark(k, '', ''); });
+      if (r.stop === 1) { mark(1, 'no', 'да, не кортеж'); mark(2, 'run', 'сработал'); }
+      else {
+        mark(1, 'yes', 'нет, кортеж');
+        if (r.stop === 2) { mark(3, 'no', 'да: ' + items.length + ' эл.'); mark(4, 'run', 'сработал'); }
+        else {
+          mark(3, 'yes', 'нет, ровно 3');
+          if (r.stop === 3) { mark(6, 'no', 'да: элемент ' + (r.index + 1)); mark(7, 'run', 'сработал'); }
+          else { mark(6, 'yes', 'все числа'); mark(8, 'run', 'сработал'); }
+        }
+      }
+      cells.textContent = '';
+      if (kind !== 'tuple') {
+        var c0 = el('div', 'cellx bad'); c0.appendChild(el('small', '', kind)); c0.appendChild(el('b', '', shown)); cells.appendChild(c0);
+      } else {
+        var values = shown.replace(/[()]/g, '').split(', ');
+        values.forEach(function (v, i) {
+          var cls = r.stop === 2 ? 'off' : (r.stop === 3 && i === r.index ? 'bad' : (r.stop === 3 && i > r.index ? 'off' : 'on'));
+          var c = el('div', 'cellx ' + cls); c.appendChild(el('small', '', items[i])); c.appendChild(el('b', '', v)); cells.appendChild(c);
+        });
+      }
+      expr.textContent = '';
+      expr.appendChild(document.createTextNode('parameter_ok(' + shown + ')\nрезультат:  '));
+      expr.appendChild(el('span', r.result === 'True' ? 'res' : 'bad', r.result));
+      var SAY = {
+        0: 'Все три проверки пройдены: это кортеж, в нём три элемента, и каждый — int или float. Функция вернула True.',
+        1: 'Первая проверка: тип аргумента — ' + kind + ', а не tuple. Функция сразу вернула False, до len() дело не дошло. Это и хорошо: у числа 7 длины нет.',
+        2: 'Это кортеж, но в нём ' + items.length + ' элемента, а нужно 3. Функция вернула False, элементы не проверялись.',
+        3: 'Кортеж из трёх элементов, но элемент ' + (r.index + 1) + ' — ' + items[r.index] + ', а не число. Функция вернула False, следующие элементы не проверялись.'
+      };
+      say.textContent = SAY[r.stop];
+    }
+    $$('button', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('button', box).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        draw(b);
+      });
+    });
+    draw($('button', box));
+  })();
+})();
+</script>
+</body>
+</html>
